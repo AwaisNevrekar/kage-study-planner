@@ -1,0 +1,282 @@
+/* Kage Study Planner — paper, ink and one accent.
+   Every colour, size and space used below comes from the tokens in :root. */
+
+:root {
+  /* colour */
+  --paper: #f6f2ea;
+  --paper-2: #ece6da;
+  --ink: #16130f;
+  --ink-2: #5a544b;
+  --line: #d9d1c3;
+  --accent: #e0231c;
+  --accent-ink: #ffffff;
+  --danger-bg: #fbe9e7;
+
+  /* type — Onest only, fluid sizes */
+  --font: "Onest", ui-sans-serif, sans-serif;
+  --fs-sm: 14px;
+  --fs-body: clamp(16px, 0.3vw + 15px, 17px);
+  --fs-lg: 21px;
+  --fs-h2: clamp(22px, 2vw + 14px, 28px);
+  --fs-h1: clamp(32px, 4vw + 16px, 46px);
+  --lh-body: 1.55;
+  --tracking-head: -0.012em;
+  --fw-body: 400;
+  --fw-head: 400;
+  --fw-strong: 600;
+
+  /* spacing scale */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  /* one radius */
+  --r: 10px;
+
+  /* motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 140ms;
+  --t: 240ms;
+
+  /* status icons (Lucide circle-check and circle-alert, drawn in ink) */
+  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2316130f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2316130f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+}
+
+/* Dark mode: the same tokens take darker values. Gradio adds the class "dark". */
+.dark {
+  --paper: #121110;
+  --paper-2: #1b1917;
+  --ink: #f1ece3;
+  --ink-2: #a9a296;
+  --line: #2d2a26;
+  --danger-bg: #3a1714;
+  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f1ece3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f1ece3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- page */
+
+body, .gradio-container {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+}
+
+.gradio-container {
+  max-width: 1200px !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(16px, 4vw, 48px) !important;
+  padding-block: var(--s6) var(--s7) !important;
+}
+
+.kage-header h1 {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-head);
+  letter-spacing: var(--tracking-head);
+  line-height: 1.1;
+  margin: 0 0 var(--s3);
+  color: var(--ink);
+}
+
+.kage-header p {
+  font-size: var(--fs-lg);
+  color: var(--ink-2);
+  max-width: 68ch;
+  margin: 0 0 var(--s5);
+}
+
+/* The two columns breathe; they stack below 820px with the inputs first. */
+#layout { gap: var(--s7); }
+#layout > .column { min-width: 0; }
+
+@media (max-width: 819px) {
+  #layout { flex-direction: column; gap: var(--s6); }
+  #layout > .column { width: 100%; min-width: 0 !important; }
+}
+
+/* Sections are separated by a hairline and space, not by boxes. */
+h2.step {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-head);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s5);
+  margin: var(--s4) 0 0;
+}
+
+/* --------------------------------------------------------------- inputs */
+
+/* Gradio groups neighbouring inputs in a "form" box; it gets no fill and no border here. */
+.form { background: transparent !important; border: 0 !important; box-shadow: none !important; gap: var(--s4); }
+
+#inputs input[type="text"], #inputs textarea { min-height: 44px; }
+
+#inputs input:focus-visible, #inputs textarea:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#inputs button, #results button, #results a {
+  min-height: 44px;
+}
+
+button.primary, button.secondary {
+  font-weight: var(--fw-strong);
+  padding: var(--s3) var(--s5);
+  width: auto;
+  align-self: flex-start;
+  gap: var(--s2);
+}
+
+button.primary:hover { filter: brightness(0.94); }
+button.primary:active, button.secondary:active { transform: translateY(1px); }
+button[disabled] { opacity: 0.6; cursor: progress; }
+
+/* Button icons are images, so they cannot take the text colour by themselves. */
+button.primary img { filter: invert(1); }
+.dark button.secondary img { filter: invert(1); }
+
+/* Difficulty choices are tap targets of at least 44px. */
+#inputs fieldset label { min-height: 44px; min-width: 44px; justify-content: center; }
+
+/* --------------------------------------------------------------- status */
+
+.status textarea {
+  background-color: var(--paper-2);
+  border-color: var(--line);
+  color: var(--ink);
+  resize: none;
+}
+
+.status-ok textarea, .status-error textarea {
+  background-repeat: no-repeat;
+  background-position: var(--s4) var(--s3);
+  padding-left: var(--s7);
+}
+
+.status-ok textarea { background-image: var(--icon-ok); }
+
+/* An error is shown by the background, the alert icon and the words — never by colour alone. */
+.status-error textarea {
+  background-color: var(--danger-bg);
+  background-image: var(--icon-alert);
+  border-color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------- empty states */
+
+.subjects-note { color: var(--ink-2); max-width: 68ch; }
+
+.plan-note {
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--ink-2);
+  border-radius: var(--r);
+}
+
+.plan-note-mark {
+  display: block;
+  font-size: var(--s8);
+  line-height: 1;
+  color: var(--line);
+  margin-bottom: var(--s4);
+}
+
+.plan-note-title { font-size: var(--fs-lg); color: var(--ink); margin: 0 0 var(--s1); }
+.plan-note p { margin: 0; }
+
+/* Loading: the reserved space becomes a quiet skeleton block. */
+.plan-note.loading { background: var(--paper-2); }
+
+/* --------------------------------------------------------------- results */
+
+#summary { font-size: var(--fs-lg); min-height: var(--s8); }
+#summary p { margin: 0 0 var(--s1); }
+#summary strong { font-weight: var(--fw-strong); }
+#chart img { width: 100%; height: auto; }
+.caption { color: var(--ink-2); font-size: var(--fs-sm); max-width: 68ch; }
+
+/* Tables: zebra rows, no vertical lines, numbers in tabular figures. */
+/* A wide table scrolls inside its own box; it must never widen the page. */
+.gradio-container { min-width: 0 !important; width: 100% !important; box-sizing: border-box; }
+.gradio-container .main { padding-inline: 0 !important; }
+.gradio-container .main, .gradio-container .wrap, .gradio-container .contain, #layout {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.kage-table { max-width: 100%; min-width: 0; overflow-x: auto; --font-mono: var(--font); }
+.kage-table * {
+  font-family: var(--font) !important;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+}
+.kage-table .toolbar { display: none; }
+.kage-table .table-wrap { max-width: 100%; overflow-x: auto; }
+@media (max-width: 819px) {
+  .kage-table table, .kage-table th *, .kage-table td * { font-size: var(--fs-sm); }
+}
+.kage-table table, .kage-table th *, .kage-table td * {
+  font-family: var(--font) !important;
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+}
+.kage-table th, .kage-table td { border-left: 0 !important; border-right: 0 !important; }
+.kage-table th { font-weight: var(--fw-strong); }
+.kage-table td:not(:first-child), .kage-table th:not(:first-child) { text-align: right; }
+
+/* ---------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  button.primary, button.secondary {
+    transition: transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+  }
+
+  #results > *, .kage-table tbody tr, .status textarea {
+    animation: kage-rise var(--t) var(--ease) both;
+  }
+
+  .plan-note.loading { animation: kage-shimmer 1.6s ease-in-out infinite; }
+}
+
+@keyframes kage-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes kage-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* --------------------------------------------------- accessibility polish */
+
+/* Radio buttons use ink, not the browser's default blue. */
+#inputs input[type="radio"] { accent-color: var(--ink); }
+
+/* The download link and Gradio's footer links are tap targets of at least 44px. */
+#results .download-link, footer a, footer button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Gradio's footer is readable on paper. */
+footer, footer a, footer button { color: var(--ink-2) !important; }
+
+/* On a phone the tables use smaller text and tighter cells so four columns fit. */
+@media (max-width: 819px) {
+  .kage-table .cell-wrap, .kage-table th, .kage-table td {
+    font-size: var(--fs-sm) !important;
+    padding: var(--s2) var(--s1) !important;
+  }
+}
+@media (max-width: 819px) {
+  .kage-table th *, .kage-table .header-content { font-size: var(--fs-sm) !important; padding: 0 !important; }
+}

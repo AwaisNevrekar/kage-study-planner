@@ -82,15 +82,15 @@ def draw_exam_lines(axes, schedule: pd.DataFrame, ordered: list, top: float) -> 
         # Alternate two heights so labels on neighbouring days do not overlap.
         height = top * (1.03 + 0.07 * (count % 2))
         label = ", ".join(names_by_position[position]) + " exam"
-        axes.text(line_x, height, label, ha="center", va="bottom", fontsize=9, color=INK)
+        axes.text(line_x, height, label, ha="center", va="bottom", fontsize=13, color=INK)
 
 
 def label_days(axes, schedule: pd.DataFrame) -> None:
     """Label the x axis with dates, showing fewer labels when the plan is long."""
     day_count = len(schedule)
     step = 1
-    if day_count > 14:
-        step = math.ceil(day_count / 12)
+    if day_count > 10:
+        step = math.ceil(day_count / 8)
     date_format = "%a %d"
     if day_count > 28:
         # A long plan covers several months, so the month matters more than the weekday.
@@ -109,7 +109,7 @@ def style_axes(axes, top: float) -> None:
     axes.set_facecolor(PAPER)
     axes.set_xlabel("Date", color=INK_2)
     axes.set_ylabel("Study hours", color=INK_2)
-    axes.set_title("Your study plan", loc="left", color=INK, fontsize=15, pad=34)
+    axes.set_title("Your study plan", loc="left", color=INK, fontsize=20, pad=48)
     axes.set_ylim(0, top * 1.02)
     axes.grid(axis="y", color=LINE, linewidth=0.8)
     axes.set_axisbelow(True)
@@ -117,7 +117,7 @@ def style_axes(axes, top: float) -> None:
     axes.spines["right"].set_visible(False)
     axes.spines["left"].set_color(LINE)
     axes.spines["bottom"].set_color(LINE)
-    axes.tick_params(colors=INK_2, length=0)
+    axes.tick_params(colors=INK_2, length=0, labelsize=12)
     axes.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0), labelcolor=INK)
 
 
@@ -130,9 +130,9 @@ def plot_plan(schedule: pd.DataFrame, subjects: list) -> Figure:
     ordered = nearest_exam_first(subjects)
     top = float(schedule.sum(axis=1).max())
     # rc_context sets the font for this chart only, not for the whole program.
-    with matplotlib.rc_context({"font.family": chart_font()}):
+    with matplotlib.rc_context({"font.family": chart_font(), "font.size": 15}):
         # Figure() is used instead of pyplot so no figure stays open in memory afterwards.
-        figure = Figure(figsize=(10, 5), dpi=150, facecolor=PAPER, layout="tight")
+        figure = Figure(figsize=(10, 5.6), dpi=150, facecolor=PAPER, layout="tight")
         axes = figure.subplots()
         draw_bars(axes, schedule, ordered)
         draw_exam_lines(axes, schedule, ordered, top)

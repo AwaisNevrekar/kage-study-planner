@@ -60,9 +60,9 @@ def schedule_table(schedule: pd.DataFrame) -> pd.DataFrame:
     hours = schedule.to_numpy().tolist()
     rows = []
     for row_number in range(len(schedule)):
-        row = {"Date": dates[row_number]}
-        for column_number in range(len(names)):
-            row[names[column_number]] = format_schedule_hours(hours[row_number][column_number])
+        row = [dates[row_number]]
+        for value in hours[row_number]:
+            row.append(format_schedule_hours(value))
         rows.append(row)
     return pd.DataFrame(rows, columns=["Date"] + names)
 

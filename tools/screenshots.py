@@ -1,0 +1,138 @@
+"""Open the app in a real browser, run the worked example and save the screenshots.
+
+Usage (from the project root):
+    python tools/screenshots.py
+
+Writes docs/phase3/screenshots/01_result.png ... 07_desktop_1440.png and stops with an
+error if the page does not show the expected totals, messages or layout.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from planner.app import build_demo, launch_options
+
+SHOTS = ROOT / "docs" / "phase3" / "screenshots"
+DESKTOP = {"width": 1280, "height": 900}
+NUMBER_ERROR = 'Hours per day must be a number, like 3 or 2.5. You typed "three".'
+
+
+def open_page(browser, url: str, width: int, height: int):
+    """Open the app in a new browser page of the given size and wait until it is ready."""
+    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+    page.goto(url)
+    page.get_by_role("button", name="Start plan").wait_for()
+    page.evaluate("document.fonts.ready")
+    return page
+
+
+def save(page, name: str) -> None:
+    """Save a full-page screenshot after animations have finished."""
+    page.wait_for_timeout(600)
+    page.screenshot(path=str(SHOTS / name), full_page=True)
+    print("Saved", name)
+
+
+def start_plan(page, hours: str, start: str) -> None:
+    """Type the hours and start date and click Start plan."""
+    page.get_by_label("Hours you can study each day").fill(hours)
+    page.get_by_label("Start date").fill(start)
+    page.get_by_role("button", name="Start plan").click()
+
+
+def add_subject(page, name: str, exam: str, difficulty: str) -> None:
+    """Type one subject, choose its difficulty and click Add subject."""
+    page.get_by_label("Subject", exact=True).fill(name)
+    page.get_by_label("Exam date").fill(exam)
+    page.get_by_role("radio", name=difficulty).check()
+    page.get_by_role("button", name="Add subject").click()
+    expect(page.get_by_label("Status")).to_have_value(re.compile(f"^Added {name}"), timeout=10000)
+
+
+def expect_status(page, text: str) -> None:
+    """Wait until the Status box shows exactly this message."""
+    expect(page.get_by_label("Status")).to_have_value(text, timeout=10000)
+
+
+def run_worked_example(page) -> None:
+    """Enter the worked example and check the totals shown on the page."""
+    start_plan(page, "4", "2026-12-01")
+    expect_status(page, "Plan started: 4.00 h a day from Tue 01 Dec 2026.")
+    add_subject(page, "Maths", "2026-12-05", "4")
+    add_subject(page, "Physics", "2026-12-11", "2")
+    page.get_by_role("button", name="Build my plan").click()
+    summary = page.locator("#summary")
+    for text in ("Maths — 11.67 h", "Physics — 28.33 h", "Total — 40.00 h",
+                 "Start with: Maths today (3.00 h)."):
+        expect(summary).to_contain_text(text, timeout=15000)
+    expect(page.locator("#chart img")).to_be_visible(timeout=15000)
+    expect_status(page, "Your plan is ready: 10 study days, 40.00 h in total.")
+
+
+def check_no_sideways_scroll(page, label: str) -> None:
+    """Stop if the page is wider than the screen."""
+    fits = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    if not fits:
+        raise AssertionError(f"Horizontal scroll at {label}")
+    print("No horizontal scroll at", label)
+
+
+def shoot_empty_and_result(browser, url: str) -> None:
+    """04_empty.png (plan started, no subjects yet) and 01_result.png (worked example)."""
+    page = open_page(browser, url, DESKTOP["width"], DESKTOP["height"])
+    start_plan(page, "4", "2026-12-01")
+    expect_status(page, "Plan started: 4.00 h a day from Tue 01 Dec 2026.")
+    expect(page.get_by_text("No subjects yet.")).to_be_visible()
+    expect(page.get_by_text("Your plan will appear here.")).to_be_visible()
+    save(page, "04_empty.png")
+    run_worked_example(page)
+    check_no_sideways_scroll(page, "1280 px")
+    save(page, "01_result.png")
+    page.close()
+
+
+def shoot_validation(browser, url: str) -> None:
+    """02_validation.png (hours 'three') and 03_corrected.png (hours 3)."""
+    page = open_page(browser, url, DESKTOP["width"], DESKTOP["height"])
+    start_plan(page, "three", "2026-12-01")
+    expect_status(page, NUMBER_ERROR)
+    save(page, "02_validation.png")
+    start_plan(page, "3", "2026-12-01")
+    expect_status(page, "Plan started: 3.00 h a day from Tue 01 Dec 2026.")
+    save(page, "03_corrected.png")
+    page.close()
+
+
+def shoot_width(browser, url: str, width: int, height: int, name: str) -> None:
+    """Run the worked example at another screen width and save a screenshot."""
+    page = open_page(browser, url, width, height)
+    run_worked_example(page)
+    check_no_sideways_scroll(page, f"{width} px")
+    save(page, name)
+    page.close()
+
+
+def main() -> None:
+    """Start the app, take every screenshot, then stop the app."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    demo = build_demo()
+    _, url, _ = demo.launch(prevent_thread_lock=True, quiet=True, **launch_options())
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        shoot_empty_and_result(browser, url)
+        shoot_validation(browser, url)
+        shoot_width(browser, url, 390, 844, "05_mobile.png")
+        shoot_width(browser, url, 768, 1024, "06_tablet_768.png")
+        shoot_width(browser, url, 1440, 900, "07_desktop_1440.png")
+        browser.close()
+    demo.close()
+
+
+if __name__ == "__main__":
+    main()

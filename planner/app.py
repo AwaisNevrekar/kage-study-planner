@@ -11,7 +11,7 @@ from pathlib import Path
 import gradio as gr
 import pandas as pd
 
-from planner import charts, formatting, validation
+from planner import charts, formatting, theme, validation
 from planner.models import SmartStudyPlan
 from planner.validation import PlanInputError
 
@@ -20,6 +20,53 @@ logger = logging.getLogger("kage")
 UNEXPECTED_MESSAGE = (
     "Something went wrong while building your plan. Your subjects are safe — please try again."
 )
+
+APP_TITLE = "Kage Study Planner"
+HEADER_HTML = """
+<header class="kage-header">
+  <h1>Plan your exams, calmly.</h1>
+  <p>Tell us your study hours and exam dates. We'll share the time out fairly,
+  and give the next exam a little more.</p>
+</header>
+"""
+NO_SUBJECTS_NOTE = (
+    "No subjects yet. Add your first exam — for example *Physics, 2026-12-11, difficulty 3*."
+)
+PLAN_NOTE_HTML = """
+<div class="plan-note-inner">
+  <span class="plan-note-mark" aria-hidden="true">影</span>
+  <p class="plan-note-title">Your plan will appear here.</p>
+  <p>Start by telling us how many hours a day you can study.</p>
+</div>
+"""
+CHART_CAPTION = (
+    "Each bar is one day. Taller sections are where most of your time goes. "
+    "Dashed lines mark exam days."
+)
+# On a phone the plan is below the inputs, so the page scrolls to it after building.
+SHOW_PLAN_JS = """
+() => {
+  const results = document.getElementById("results");
+  const built = results && results.offsetParent !== null;
+  const target = document.getElementById(built ? "summary" : "status");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (target && window.innerWidth < 820) {
+    target.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "start"});
+  }
+}
+"""
+# After Start plan or Add subject, make sure the Status message is on screen.
+SHOW_STATUS_JS = """
+() => {
+  const status = document.getElementById("status");
+  if (!status) { return; }
+  const box = status.getBoundingClientRect();
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (box.top < 0 || box.bottom > window.innerHeight) {
+    status.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "center"});
+  }
+}
+"""
 
 
 def status_ok(message: str) -> dict:
@@ -49,7 +96,8 @@ def cleared_plan_outputs() -> tuple:
 
     Order: placeholder note, results area, summary, chart, daily schedule, download.
     """
-    return (gr.update(visible=True), gr.update(visible=False), "", None, None, None)
+    note = gr.update(visible=True, elem_classes=["plan-note"])
+    return (note, gr.update(visible=False), "", None, None, None)
 
 
 def save_csv(schedule: pd.DataFrame) -> str:
@@ -125,3 +173,137 @@ def build_plan(plan) -> tuple:
     message = formatting.plan_ready_message(schedule)
     shown = (gr.update(visible=False), gr.update(visible=True))
     return (status_ok(message),) + shown + (summary, figure, table, csv_path)
+
+
+# ----------------------------------------------------------------- the screen
+
+
+def step_heading(number: int, title: str) -> str:
+    """Return the HTML for a step heading such as '1 · Your time'."""
+    return f'<h2 class="step">{number} · {title}</h2>'
+
+
+def add_time_inputs(parts: dict) -> None:
+    """Step 1: the Hours per day and Start date boxes and the Start plan button."""
+    gr.HTML(step_heading(1, "Your time"))
+    with gr.Row():
+        parts["hours"] = gr.Textbox(label="Hours you can study each day", placeholder="e.g. 3",
+                                    min_width=200)
+        parts["start"] = gr.Textbox(label="Start date", min_width=200,
+                                    placeholder="YYYY-MM-DD — leave blank for today")
+    parts["start_button"] = gr.Button("Start plan", variant="secondary",
+                                      icon=theme.icon_path("play"))
+
+
+def add_exam_inputs(parts: dict) -> None:
+    """Step 2: the Subject, Exam date and Difficulty inputs and the Add subject button."""
+    gr.HTML(step_heading(2, "Your exams"))
+    with gr.Row():
+        parts["subject"] = gr.Textbox(label="Subject", placeholder="e.g. Physics", min_width=200)
+        parts["exam"] = gr.Textbox(label="Exam date", placeholder="YYYY-MM-DD", min_width=200)
+    parts["difficulty"] = gr.Radio(choices=[1, 2, 3, 4, 5], value=3,
+                                   label="How hard does it feel?", info="1 = easy · 5 = hard")
+    parts["add_button"] = gr.Button("Add subject", variant="secondary",
+                                    icon=theme.icon_path("plus"))
+
+
+def add_status_and_subjects(parts: dict) -> None:
+    """The Status box, the Subjects table with its empty note, and the Build my plan button."""
+    parts["status"] = gr.Textbox(label="Status", interactive=False, lines=2, elem_id="status",
+                                 elem_classes=["status"],
+                                 placeholder="Messages about your plan appear here.")
+    parts["subjects_note"] = gr.Markdown(NO_SUBJECTS_NOTE, elem_classes=["subjects-note"])
+    parts["subjects_table"] = gr.Dataframe(label="Subjects", interactive=False, visible=False,
+                                           elem_classes=["kage-table"])
+    parts["build_button"] = gr.Button("Build my plan", variant="primary",
+                                      icon=theme.icon_path("calendar-check"))
+
+
+def add_plan_outputs(parts: dict) -> None:
+    """Step 3: the placeholder note, then summary, chart, daily schedule and download."""
+    gr.HTML(step_heading(3, "Your plan"))
+    parts["plan_note"] = gr.HTML(PLAN_NOTE_HTML, elem_classes=["plan-note"])
+    with gr.Column(visible=False, elem_id="results") as results:
+        parts["summary"] = gr.Markdown(elem_id="summary")
+        parts["chart"] = gr.Plot(label="Plan chart", show_label=False, elem_id="chart")
+        gr.Markdown(CHART_CAPTION, elem_classes=["caption"])
+        parts["schedule"] = gr.Dataframe(label="Daily schedule", interactive=False,
+                                         elem_classes=["kage-table"])
+        parts["download"] = gr.File(label="Download", interactive=False)
+    parts["results"] = results
+
+
+def lock_button() -> dict:
+    """Disable a button while its callback is running."""
+    return gr.update(interactive=False)
+
+
+def unlock_button() -> dict:
+    """Enable a button again when its callback has finished."""
+    return gr.update(interactive=True)
+
+
+def show_building() -> tuple:
+    """Put the Build my plan button and the plan area into their loading state."""
+    button = gr.update(value="Building your plan…", interactive=False)
+    return (button, gr.update(elem_classes=["plan-note", "loading"]))
+
+
+def finish_building() -> dict:
+    """Give the Build my plan button its normal label back."""
+    return gr.update(value="Build my plan", interactive=True)
+
+
+def connect_buttons(parts: dict) -> None:
+    """Connect each button (and the Enter key in its boxes) to its callback."""
+    plan_area = [parts["plan_note"], parts["results"], parts["summary"], parts["chart"],
+                 parts["schedule"], parts["download"]]
+    subjects_area = [parts["subjects_note"], parts["subjects_table"]]
+    start, add, build = parts["start_button"], parts["add_button"], parts["build_button"]
+
+    for trigger in (start.click, parts["hours"].submit, parts["start"].submit):
+        trigger(lock_button, None, start).then(
+            start_plan, [parts["hours"], parts["start"]],
+            [parts["status"], parts["plan"]] + subjects_area + plan_area,
+        ).then(unlock_button, None, start).then(None, None, None, js=SHOW_STATUS_JS)
+
+    for trigger in (add.click, parts["subject"].submit, parts["exam"].submit):
+        trigger(lock_button, None, add).then(
+            add_subject, [parts["plan"], parts["subject"], parts["exam"], parts["difficulty"]],
+            [parts["status"], parts["plan"]] + subjects_area
+            + [parts["subject"], parts["exam"]] + plan_area,
+        ).then(unlock_button, None, add).then(None, None, None, js=SHOW_STATUS_JS)
+
+    build.click(show_building, None, [build, parts["plan_note"]]).then(
+        build_plan, parts["plan"], [parts["status"]] + plan_area, show_progress="minimal",
+    ).then(finish_building, None, build).then(None, None, None, js=SHOW_PLAN_JS)
+
+
+def build_demo() -> gr.Blocks:
+    """Build the whole screen: inputs on the left, the plan on the right."""
+    with gr.Blocks(title=APP_TITLE) as demo:
+        # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
+        parts = {"plan": gr.State(None)}
+        gr.HTML(HEADER_HTML)
+        with gr.Row(equal_height=False, elem_id="layout"):
+            with gr.Column(scale=5, min_width=320, elem_id="inputs"):
+                add_time_inputs(parts)
+                add_exam_inputs(parts)
+                add_status_and_subjects(parts)
+            with gr.Column(scale=7, min_width=320, elem_id="plan"):
+                add_plan_outputs(parts)
+        connect_buttons(parts)
+    return demo
+
+
+def launch_options() -> dict:
+    """Return the look-and-feel settings that Gradio 6 takes in launch().
+
+    Use it as: demo.launch(**launch_options())
+    """
+    return {
+        "theme": theme.build_theme(),
+        "css": theme.load_css(),
+        "favicon_path": theme.favicon_path(),
+        "allowed_paths": [str(theme.STATIC)],
+    }
