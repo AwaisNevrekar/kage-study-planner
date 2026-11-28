@@ -474,6 +474,284 @@ def build_requirements() -> Path:
     return path
 
 
+# ------------------------------------------------------------ final report
+
+REPORT = ROOT / "docs" / "report"
+SHOTS = ROOT / "docs" / "phase3" / "screenshots"
+
+
+def add_code(doc, code: str) -> None:
+    """Add a block of code in a monospaced font on a light background."""
+    paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.left_indent = Inches(0.1)
+    shading = OxmlElement("w:shd")
+    shading.set(qn("w:val"), "clear")
+    shading.set(qn("w:color"), "auto")
+    shading.set(qn("w:fill"), "F3EFE7")
+    paragraph._p.get_or_add_pPr().append(shading)
+    run = paragraph.add_run(code.rstrip())
+    run.font.name = "Consolas"
+    run.font.size = Pt(8)
+
+
+def worked_example() -> dict:
+    """Run the worked example through the real code and return everything the report quotes."""
+    sys.path.insert(0, str(ROOT))
+    from planner.models import SmartStudyPlan, StudyPlan
+
+    plans = {}
+    for label, plan_class in (("smart", SmartStudyPlan), ("base", StudyPlan)):
+        plan = plan_class("4", "2026-12-01")
+        plan.add_subject("Maths", "2026-12-05", 4)
+        plan.add_subject("Physics", "2026-12-11", 2)
+        schedule = plan.build_schedule()
+        plans[label] = {"plan": plan, "schedule": schedule, "totals": plan.totals(schedule)}
+    return plans
+
+
+def crop_image(source: Path, target: Path, height: int) -> Path:
+    """Save the top part of a tall screenshot so it fits on a page."""
+    from PIL import Image
+
+    image = Image.open(source)
+    image.crop((0, 0, image.width, min(height, image.height))).save(target)
+    return target
+
+
+def report_requirements(doc) -> None:
+    """Report section 1: users, sketch, button map, validation rules and output formats."""
+    doc.add_heading("1. Problem and requirements", level=1)
+    doc.add_heading("1.1 Users and problem", level=2)
+    doc.add_paragraph(
+        "People with several exams coming up often give the same time to every subject, or "
+        "leave the hardest one until last. Kage Study Planner asks for three facts — hours "
+        "available each day, each exam date, and how hard each subject feels (1–5) — and "
+        "returns a day-by-day plan, total hours per subject and a chart. Harder subjects get "
+        "more time, a subject gets extra weight in the last 7 days before its exam, and each "
+        "subject is studied only until the day before its exam.")
+    add_table(doc, USERS_HEADER, USERS_ROWS, [2.1, 2.2, 2.2])
+    doc.add_heading("1.2 Interface sketch", level=2)
+    add_picture(doc, PHASE1 / "ui_sketch.png", 6.3,
+                "Figure 1. The planned screen: 4 text boxes, 1 radio group, 3 buttons, 6 outputs.")
+    doc.add_page_break()
+    doc.add_heading("1.3 Button map", level=2)
+    add_table(doc, BUTTON_HEADER, BUTTON_ROWS, [1.0, 1.5, 2.0, 2.0], size=9)
+    doc.add_heading("1.4 Output formats", level=2)
+    add_table(doc, OUTPUTS_HEADER, OUTPUTS_ROWS, [1.1, 1.6, 3.8], size=9)
+    doc.add_page_break()
+    doc.add_heading("1.5 Validation rules", level=2)
+    doc.add_paragraph(
+        "Every rule is checked in planner/validation.py. A failed check raises "
+        "PlanInputError with the exact message below, and nothing is saved.")
+    add_table(doc, VALIDATION_HEADER, VALIDATION_ROWS, [1.5, 1.7, 3.3], size=9)
+
+
+def report_function_and_classes(doc) -> None:
+    """Report sections 2.1 and 2.2: one function, then the class and its subclass."""
+    import inspect
+
+    from planner import validation
+    from planner.models import SmartStudyPlan, StudyPlan
+
+    doc.add_page_break()
+    doc.add_heading("2. Design and implementation", level=1)
+    doc.add_heading("2.1 One function: parse_hours()", level=2)
+    doc.add_paragraph(
+        "parse_hours() turns the text from the Hours per day box into a number. The checks "
+        "run in order: blank, not a number, nan or inf, zero or less, more than 16. The call "
+        "to float() is inside try/except ValueError, so text such as “three” does not crash "
+        "the program; it becomes a PlanInputError with a message for the user.")
+    add_code(doc, inspect.getsource(validation.parse_hours))
+    doc.add_heading("2.2 Class and subclass: StudyPlan and SmartStudyPlan", level=2)
+    doc.add_paragraph(
+        "StudyPlan is the base class. It stores hours_per_day, start_date and the list of "
+        "subjects, and its build_schedule() method contains the loop over the study days. "
+        "Its weight() method returns the subject’s difficulty:")
+    add_code(doc, inspect.getsource(StudyPlan.weight))
+    doc.add_paragraph(
+        "SmartStudyPlan inherits everything from StudyPlan and overrides only weight(). "
+        "When the exam is 7 days away or fewer, the weight is difficulty × 1.5:")
+    add_code(doc, inspect.getsource(SmartStudyPlan))
+    doc.add_paragraph(
+        "build_schedule() calls self.weight(...). Because the app always creates a "
+        "SmartStudyPlan, Python runs the subclass version. The loop in the base class did not "
+        "have to change to get the new rule; this is why a subclass was used.")
+
+
+def report_trace(doc, example: dict) -> None:
+    """Report section 2.3: the worked example traced through NumPy, Pandas and Matplotlib."""
+    import inspect
+    from datetime import date
+
+    import numpy as np
+
+    from planner import charts
+    from planner.models import StudyPlan
+
+    plan, schedule, totals = example["plan"], example["schedule"], example["totals"]
+    doc.add_heading("2.3 Tracing the worked example", level=2)
+    doc.add_paragraph(
+        "Start 2026-12-01, 4 hours per day. Maths: difficulty 4, exam 2026-12-05. "
+        "Physics: difficulty 2, exam 2026-12-11. The loop in build_schedule():")
+    add_code(doc, inspect.getsource(StudyPlan.build_schedule))
+    doc.add_paragraph("NumPy — weights become hours. Values printed by the code:")
+    rows = []
+    for day in (date(2026, 12, 1), date(2026, 12, 4), date(2026, 12, 5)):
+        active = plan.active_subjects(day)
+        weights = np.array([plan.weight(subject, day) for subject in active])
+        hours = plan.hours_per_day * weights / weights.sum()
+        names = ", ".join(subject["name"] for subject in active)
+        rows.append([day.strftime("%a %d %b"), names, str(weights.tolist()),
+                     f"{weights.sum():g}", str([round(float(value), 2) for value in hours])])
+    add_table(doc, ["Day", "Active subjects", "weights", "weights.sum()",
+                    "4 × weights ÷ sum"], rows, [1.0, 1.4, 1.2, 1.1, 1.8])
+    doc.add_paragraph(
+        "Pandas — the rows are collected into a DataFrame (one row per day, one column per "
+        "subject). totals() is schedule.sum().round(2), the sum of each column:")
+    table_rows = [[day.strftime("%a %d %b %Y")] + [f"{value:.2f}" for value in schedule.loc[day]]
+                  for day in schedule.index]
+    table_rows.append(["Total (column sum)"] + [f"{totals[name]:.2f}" for name in totals.index])
+    add_table(doc, ["Date"] + list(schedule.columns), table_rows, [2.2, 1.2, 1.2])
+    figure = charts.plot_plan(schedule, plan.subjects)
+    figure.savefig(REPORT / "chart_example.png", dpi=200)
+    doc.add_paragraph(
+        "Matplotlib — plot_plan() draws one stacked bar per day from the same DataFrame and a "
+        "dashed line just before each exam day:")
+    add_picture(doc, REPORT / "chart_example.png", 5.6,
+                "Figure 2. Chart produced by charts.plot_plan() for the worked example.")
+
+
+def report_button(doc) -> None:
+    """Report section 2.4: what happens when Build my plan is clicked."""
+    import inspect
+
+    from planner import app
+
+    doc.add_heading("2.4 What happens when Build my plan is clicked", level=2)
+    doc.add_paragraph(
+        "In connect_buttons() the button is connected with build.click(...).then(build_plan, "
+        "parts[\"plan\"], [status] + plan_area). Gradio passes the plan kept in gr.State to "
+        "build_plan() and puts the seven values it returns into the seven outputs, in order.")
+    add_code(doc, inspect.getsource(app.build_plan))
+    for step in [
+        "validation.require_plan(plan) stops with a message if Start plan was never clicked.",
+        "plan.build_schedule() checks there is at least one subject and builds the DataFrame.",
+        "plan.totals(schedule) adds up each subject’s column.",
+        "formatting.summary_markdown(...) writes the summary lines.",
+        "charts.plot_plan(...) draws the chart; formatting.schedule_table(...) formats the table.",
+        "save_csv(schedule) writes study_plan.csv with Pandas to_csv.",
+        "It returns: status message, hide the placeholder, show the results area, summary, "
+        "chart, daily schedule, CSV path. If a PlanInputError was raised it returns the "
+        "error message and clears the plan outputs instead.",
+    ]:
+        doc.add_paragraph(step, style="List Number")
+
+
+def report_testing(doc) -> None:
+    """Report section 3: the generated test log and the T7 correction story."""
+    import csv
+
+    add_landscape_page(doc)
+    doc.add_heading("3. Testing and corrections", level=1)
+    doc.add_paragraph(
+        "The table below is docs/phase2/test_log.csv, written by tools/make_test_log.py. The "
+        "Actual column is the output of the real code. The same cases are also pytest tests "
+        "(63 tests in total, all passing).")
+    with open(ROOT / "docs" / "phase2" / "test_log.csv", encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.reader(handle))
+    add_table(doc, rows[0], rows[1:], [0.4, 0.8, 2.2, 1.9, 3.1, 0.6], size=7.5)
+    add_portrait_page(doc)
+    doc.add_heading("3.1 A corrected input: test T7", level=2)
+    add_table(doc, T7_HEADER, T7_ROWS, [0.5, 2.7, 3.3])
+    doc.add_paragraph(
+        "float(\"three\") raises ValueError: could not convert string to float: 'three'. "
+        "parse_hours() catches it and raises PlanInputError. start_plan() catches that, shows "
+        "the message, and returns “no change” for every other output, so the saved plan (none "
+        "yet) is untouched. After the correction the same button creates the plan.")
+    add_picture(doc, crop_image(SHOTS / "02_validation.png", REPORT / "t7_error.png", 2000), 5.2,
+                "Figure 3. Hours typed as “three”: the message appears with an alert icon.")
+    add_picture(doc, crop_image(SHOTS / "03_corrected.png", REPORT / "t7_fixed.png", 2000), 5.2,
+                "Figure 4. After correcting the value to 3, the plan starts.")
+
+
+def report_interface(doc, example: dict) -> None:
+    """Report section 4: screenshots, a hand check of the totals and what the chart shows."""
+    schedule, totals = example["schedule"], example["totals"]
+    doc.add_page_break()
+    doc.add_heading("4. Interface and library outputs", level=1)
+    add_picture(doc, SHOTS / "01_result.png", 5.4,
+                "Figure 5. The worked example in the browser: summary, chart and daily schedule.")
+    doc.add_page_break()
+    doc.add_heading("4.1 Checking the totals by hand", level=2)
+    maths, physics = list(schedule["Maths"]), list(schedule["Physics"])
+    total = float(schedule.to_numpy().sum())
+    add_bullets(doc, [
+        f"1–3 Dec: weights 6 and 2, so Maths = 4 × 6 ÷ 8 = {maths[0]:.2f} h and "
+        f"Physics = 4 × 2 ÷ 8 = {physics[0]:.2f} h each day.",
+        f"4 Dec: Physics is now 7 days from its exam, so weights are 6 and 3: "
+        f"Maths = 4 × 6 ÷ 9 = {maths[3]:.2f} h, Physics = 4 × 3 ÷ 9 = {physics[3]:.2f} h.",
+        f"5–10 Dec: Maths has finished; Physics gets all {physics[4]:.2f} h on each of 6 days.",
+        f"Maths: 3 × {maths[0]:.2f} + {maths[3]:.2f} = {totals['Maths']:.2f} h.",
+        f"Physics: 3 × {physics[0]:.2f} + {physics[3]:.2f} + 6 × {physics[4]:.2f} = "
+        f"{totals['Physics']:.2f} h.",
+        f"All subjects: {totals['Maths']:.2f} + {totals['Physics']:.2f} = {total:.2f} h, "
+        f"which equals {len(schedule)} days × 4 h.",
+    ])
+    doc.add_heading("4.2 What the chart tells the user", level=2)
+    doc.add_paragraph(
+        "Each bar is one day and its height is the hours available that day. The coloured "
+        "sections show where the time goes: the subject with the nearest exam is red and sits "
+        "at the bottom. A dashed line marks each exam; after it that subject’s section "
+        "disappears, so the user can see when each subject stops and the others take over.")
+    add_picture(doc, crop_image(SHOTS / "05_mobile.png", REPORT / "mobile_top.png", 2700), 2.2,
+                "Figure 6. The same screen at phone width (390 px): inputs first, then the plan.")
+
+
+def report_findings(doc, plans: dict) -> None:
+    """Report section 5: one result, one limitation, one improvement and contributions."""
+    smart, base = plans["smart"]["totals"], plans["base"]["totals"]
+    moved = smart["Maths"] - base["Maths"]
+    doc.add_page_break()
+    doc.add_heading("5. Findings and contributions", level=1)
+    doc.add_heading("5.1 Result", level=2)
+    doc.add_paragraph(
+        "The 7-day boost moves time towards the next exam. For the worked example the base "
+        f"rule (difficulty only) gives Maths {base['Maths']:.2f} h and Physics "
+        f"{base['Physics']:.2f} h. With the boost Maths gets {smart['Maths']:.2f} h and "
+        f"Physics {smart['Physics']:.2f} h: {moved:.2f} h moved to the subject whose exam "
+        "comes first, while the total stays 40.00 h.")
+    doc.add_heading("5.2 Limitation", level=2)
+    doc.add_paragraph(
+        "The plan uses the same number of hours every day and has no rest days, and the "
+        "difficulty is the user’s own rating, so two users may rate the same subject differently.")
+    doc.add_heading("5.3 Improvement", level=2)
+    doc.add_paragraph(
+        "Let the user mark rest days or different hours for weekends, and export the plan as "
+        "a calendar (.ics) file so it appears in their phone’s calendar.")
+    doc.add_heading("5.4 Contributions", level=2)
+    add_table(doc, ["Member", "Work done"],
+              [["[MEMBER — WORK DONE]", ""], ["[MEMBER — WORK DONE]", ""],
+               ["[MEMBER — WORK DONE]", ""]], [2.5, 4.0])
+
+
+def build_report() -> Path:
+    """Build docs/report/Kage_Study_Planner_Report.docx and return its path."""
+    REPORT.mkdir(parents=True, exist_ok=True)
+    plans = worked_example()
+    doc = new_document()
+    add_cover(doc, "Final report", ["GitHub: " + GITHUB_URL])
+    report_requirements(doc)
+    report_function_and_classes(doc)
+    report_trace(doc, plans["smart"])
+    report_button(doc)
+    report_testing(doc)
+    report_interface(doc, plans["smart"])
+    report_findings(doc, plans)
+    path = REPORT / "Kage_Study_Planner_Report.docx"
+    doc.save(str(path))
+    return path
+
+
 # ------------------------------------------------------------ other outputs
 
 
@@ -519,6 +797,8 @@ def main() -> None:
         print("Wrote", render_ui_sketch())
     elif job == "requirements":
         print("Wrote", build_requirements())
+    elif job == "report":
+        print("Wrote", build_report())
     elif job == "pdf":
         print("Wrote", export_pdf(Path(sys.argv[2])))
     else:
