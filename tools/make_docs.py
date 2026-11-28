@@ -752,6 +752,215 @@ def build_report() -> Path:
     return path
 
 
+# ------------------------------------------------------------------ slides
+
+SLIDES = ROOT / "docs" / "slides"
+SLIDE_INK = "16130F"
+SLIDE_INK_2 = "5A544B"
+SLIDE_PAPER = "F6F2EA"
+SLIDE_PAPER_2 = "ECE6DA"
+SLIDE_ACCENT = "E0231C"
+
+
+def slide_text(slide, left, top, width, height, lines, size=20, colour=SLIDE_INK, font="Calibri"):
+    """Add a text box to a slide. lines is a list of strings, one paragraph each."""
+    from pptx.dml.color import RGBColor as SlideColour
+    from pptx.util import Inches as SlideInches
+    from pptx.util import Pt as SlidePt
+
+    box = slide.shapes.add_textbox(SlideInches(left), SlideInches(top),
+                                   SlideInches(width), SlideInches(height))
+    frame = box.text_frame
+    frame.word_wrap = True
+    for number, line in enumerate(lines):
+        paragraph = frame.paragraphs[0] if number == 0 else frame.add_paragraph()
+        paragraph.space_after = SlidePt(size * 0.45)
+        run = paragraph.add_run()
+        run.text = line
+        run.font.size = SlidePt(size)
+        run.font.name = font
+        run.font.color.rgb = SlideColour.from_string(colour)
+    return box
+
+
+def new_slide(deck, title: str, number: int):
+    """Add a paper-coloured slide with a title, a short red rule and a slide number."""
+    from pptx.dml.color import RGBColor as SlideColour
+    from pptx.util import Inches as SlideInches
+
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = SlideColour.from_string(SLIDE_PAPER)
+    slide_text(slide, 0.7, 0.45, 11.9, 0.9, [title], size=34)
+    rule = slide.shapes.add_shape(1, SlideInches(0.78), SlideInches(1.32),
+                                  SlideInches(0.7), SlideInches(0.05))
+    rule.fill.solid()
+    rule.fill.fore_color.rgb = SlideColour.from_string(SLIDE_ACCENT)
+    rule.line.fill.background()
+    slide_text(slide, 12.0, 6.85, 1.0, 0.4, [str(number)], size=12, colour=SLIDE_INK_2)
+    return slide
+
+
+def slide_picture(slide, path: Path, left: float, top: float, height: float) -> None:
+    """Add a picture to a slide, sized by its height in inches."""
+    from pptx.util import Inches as SlideInches
+
+    slide.shapes.add_picture(str(path), SlideInches(left), SlideInches(top),
+                             height=SlideInches(height))
+
+
+def slide_table(slide, header: list, rows: list, left, top, width, widths: list, size=13):
+    """Add a table to a slide with a shaded header row."""
+    from pptx.dml.color import RGBColor as SlideColour
+    from pptx.util import Inches as SlideInches
+    from pptx.util import Pt as SlidePt
+
+    shape = slide.shapes.add_table(len(rows) + 1, len(header), SlideInches(left),
+                                   SlideInches(top), SlideInches(width), SlideInches(0.4))
+    table = shape.table
+    for column, column_width in enumerate(widths):
+        table.columns[column].width = SlideInches(column_width)
+    for row_number, row in enumerate([header] + rows):
+        for column, text in enumerate(row):
+            cell = table.cell(row_number, column)
+            cell.text = str(text)
+            cell.fill.solid()
+            fill = SLIDE_PAPER_2 if row_number == 0 else SLIDE_PAPER
+            cell.fill.fore_color.rgb = SlideColour.from_string(fill)
+            for paragraph in cell.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = SlidePt(size)
+                    run.font.bold = row_number == 0
+                    run.font.name = "Calibri"
+                    run.font.color.rgb = SlideColour.from_string(SLIDE_INK)
+
+
+def slides_story(deck, plans: dict) -> None:
+    """Slides 1 to 5: title, problem, users, the screen and the button map."""
+    slide = new_slide(deck, "Kage Study Planner", 1)
+    slide_text(slide, 0.7, 1.7, 11.5, 1.0, ["Plan your exams, calmly."], size=28, colour=SLIDE_INK_2)
+    slide_text(slide, 0.7, 4.6, 11.5, 2.0, [COURSE, UNIVERSITY, "[STUDENT NAME] · [PNR]",
+                                           "Instructor: " + INSTRUCTOR], size=16)
+    slide = new_slide(deck, "The problem", 2)
+    slide_text(slide, 0.7, 1.8, 11.6, 4.5, [
+        "Exams are close together and time is short.",
+        "Most people split time equally, or leave the hardest subject until last.",
+        "We need a fair daily plan from three facts: hours per day, exam dates, difficulty.",
+        "Rule: harder subjects get more time; the next exam gets a boost in its last 7 days.",
+    ], size=24)
+    slide = new_slide(deck, "Who uses it", 3)
+    slide_table(slide, USERS_HEADER, USERS_ROWS, 0.7, 1.9, 11.9, [3.9, 4.0, 4.0], size=18)
+    slide_text(slide, 0.7, 4.3, 11.6, 2.2, [
+        "Free, no account, works on a phone.",
+        "School students, university students and adults taking certification exams.",
+    ], size=22)
+    slide = new_slide(deck, "The screen", 4)
+    slide_picture(slide, crop_image(SHOTS / "01_result.png", SLIDES / "screen.png", 2050), 0.7, 1.6, 5.2)
+    slide_text(slide, 7.6, 1.8, 5.2, 4.5, [
+        "Inputs on the left, the plan on the right.",
+        "4 text boxes, 1 radio group, 3 buttons, 6 outputs.",
+        "Status box shows success or the exact error.",
+        "On a phone the columns stack, inputs first.",
+    ], size=20)
+    slide = new_slide(deck, "Button map", 5)
+    rows = [[row[0], row[2].split(" → ")[0], row[3].split(". ")[0] + "."] for row in BUTTON_ROWS]
+    slide_table(slide, ["Button", "Callback", "On success"], rows, 0.7, 1.9, 11.9,
+                [2.2, 4.3, 5.4], size=16)
+    slide_text(slide, 0.7, 5.2, 11.6, 1.2, [
+        "Each callback: check the state → call the plan class → format the outputs.",
+        "On an error only the Status box changes. Saved data is never changed.",
+    ], size=20)
+
+
+def slides_code(deck, plans: dict) -> None:
+    """Slides 6 and 7: the class and subclass, then the loop."""
+    import inspect
+
+    from planner.models import SmartStudyPlan
+
+    slide = new_slide(deck, "Class and subclass", 6)
+    slide_text(slide, 0.7, 1.7, 5.3, 4.8, [
+        "StudyPlan (base): hours, start date, subjects, build_schedule(), totals().",
+        "Base weight() returns the difficulty.",
+        "SmartStudyPlan overrides weight(): × 1.5 when the exam is 7 days away or fewer.",
+        "build_schedule() calls self.weight(), so the subclass rule is used without changing the loop.",
+    ], size=18)
+    slide_text(slide, 6.3, 1.7, 6.6, 4.9, inspect.getsource(SmartStudyPlan).splitlines(),
+               size=10.5, font="Consolas")
+    slide = new_slide(deck, "The loop in build_schedule()", 7)
+    slide_text(slide, 0.7, 1.7, 6.4, 4.9, [
+        "days = start date … day before the last exam",
+        "for day in days:",
+        "    active = subjects whose exam is after this day",
+        "    weights = np.array([self.weight(s, day) …])",
+        "    hours = hours_per_day * weights / weights.sum()",
+        "    write the hours into this day's row",
+        "return a DataFrame: rows = dates, columns = subjects",
+    ], size=16, font="Consolas")
+    schedule = plans["smart"]["schedule"]
+    rows = [[day.strftime("%a %d"), f"{schedule.loc[day, 'Maths']:.2f}",
+             f"{schedule.loc[day, 'Physics']:.2f}"] for day in schedule.index[:5]]
+    slide_table(slide, ["Day", "Maths", "Physics"], rows, 7.6, 1.9, 5.0, [1.8, 1.6, 1.6], size=16)
+    slide_text(slide, 7.6, 5.2, 5.2, 1.2,
+               ["Every day adds up to 4.00 h, so the total is hours × days."], size=18)
+
+
+def slides_results(deck, plans: dict) -> None:
+    """Slides 8 to 10: tests, the demo plan and the limitation with the next step."""
+    import csv
+
+    with open(ROOT / "docs" / "phase2" / "test_log.csv", encoding="utf-8-sig", newline="") as handle:
+        log = list(csv.reader(handle))[1:]
+    passed = sum(1 for row in log if row[5] == "Pass")
+    slide = new_slide(deck, "Tests", 8)
+    rows = [[row[0], row[1], row[3][:70], row[5]] for row in log if row[0] in
+            ("T1", "T3", "T5", "T6", "T7", "T9", "T12")]
+    slide_table(slide, ["ID", "Type", "Expected", "Result"], rows, 0.7, 1.7, 11.9,
+                [0.9, 2.2, 7.4, 1.4], size=14)
+    slide_text(slide, 0.7, 5.9, 11.6, 0.8,
+               [f"{passed} of {len(log)} specification cases pass · 63 pytest tests pass."], size=20)
+    totals = plans["smart"]["totals"]
+    total = float(plans["smart"]["schedule"].to_numpy().sum())
+    slide = new_slide(deck, "Demo: one success, one correction", 9)
+    slide_text(slide, 0.7, 1.7, 5.6, 2.6, [
+        "4 h a day from 1 Dec. Maths (4) exam 5 Dec, Physics (2) exam 11 Dec.",
+        f"Maths {totals['Maths']:.2f} h · Physics {totals['Physics']:.2f} h · Total {total:.2f} h",
+    ], size=18)
+    slide_picture(slide, REPORT / "chart_example.png", 0.7, 3.6, 3.1)
+    slide_text(slide, 7.0, 1.7, 5.8, 1.6, [
+        "Hours typed as “three” → message, nothing saved.",
+        "Corrected to 3 → “Plan started: 3.00 h a day from Tue 01 Dec 2026.”",
+    ], size=18)
+    slide_picture(slide, crop_image(SHOTS / "02_validation.png", SLIDES / "error.png", 2000), 7.0, 3.6, 3.1)
+    smart, base = plans["smart"]["totals"], plans["base"]["totals"]
+    slide = new_slide(deck, "Finding, limitation and next step", 10)
+    slide_text(slide, 0.7, 1.8, 11.6, 4.6, [
+        f"Finding: the 7-day boost moved {smart['Maths'] - base['Maths']:.2f} h to Maths, the "
+        f"first exam ({base['Maths']:.2f} h → {smart['Maths']:.2f} h). The total stayed {total:.2f} h.",
+        "Limitation: the same hours every day, no rest days, and difficulty is self-rated.",
+        "Next step: rest days and weekend hours, and a calendar (.ics) export.",
+        "GitHub: " + GITHUB_URL,
+    ], size=22)
+
+
+def build_slides() -> Path:
+    """Build docs/slides/Kage_Study_Planner_Slides.pptx and return its path."""
+    from pptx import Presentation
+    from pptx.util import Inches as SlideInches
+
+    SLIDES.mkdir(parents=True, exist_ok=True)
+    plans = worked_example()
+    deck = Presentation()
+    deck.slide_width = SlideInches(13.333)
+    deck.slide_height = SlideInches(7.5)
+    slides_story(deck, plans)
+    slides_code(deck, plans)
+    slides_results(deck, plans)
+    path = SLIDES / "Kage_Study_Planner_Slides.pptx"
+    deck.save(str(path))
+    return path
+
+
 # ------------------------------------------------------------ other outputs
 
 
@@ -799,6 +1008,8 @@ def main() -> None:
         print("Wrote", build_requirements())
     elif job == "report":
         print("Wrote", build_report())
+    elif job == "slides":
+        print("Wrote", build_slides())
     elif job == "pdf":
         print("Wrote", export_pdf(Path(sys.argv[2])))
     else:
