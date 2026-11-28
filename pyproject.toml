@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+# Lets the tests import the "planner" package when pytest is run from the project root.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["landing", "notebooks"]
+
+[tool.ruff.lint.per-file-ignores]
+# The tools hold long table texts split over several lines inside lists; that is intended.
+"tools/*" = ["ISC004"]
