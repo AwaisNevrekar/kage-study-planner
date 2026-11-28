@@ -1,0 +1,72 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontFamily": "Arial", "fontSize": "18px"}, "flowchart": {"nodeSpacing": 26, "rankSpacing": 30, "curve": "linear"}}}%%
+flowchart TB
+
+  subgraph S1["1 · Start plan button — every 'yes' on a check stops with an error message"]
+    direction LR
+    A0(["Click<br/>Start plan"]) --> A1{"Hours<br/>blank?"}
+    A1 -- no --> A2{"float(text)<br/>ValueError?"}
+    A2 -- no --> A3{"nan or<br/>inf?"}
+    A3 -- no --> A4{"Hours<br/>≤ 0?"}
+    A4 -- no --> A5{"Hours<br/>&gt; 16?"}
+    A5 -- no --> A6{"Start date<br/>blank?"}
+    A6 -- yes --> A7["Use<br/>today"]
+    A6 -- no --> A8{"Not<br/>YYYY-MM-DD?"}
+    A8 -- no --> A9["Create SmartStudyPlan,<br/>store in gr.State"]
+    A7 --> A9
+    A9 --> A10[/"Status:<br/>Plan started"/]
+    A1 -- yes --> AE[/"PlanInputError: message<br/>in Status, old plan kept"/]
+    A2 -- yes --> AE
+    A3 -- yes --> AE
+    A4 -- yes --> AE
+    A5 -- yes --> AE
+    A8 -- yes --> AE
+  end
+
+  subgraph S2["2 · Add subject button — every 'yes' on a check stops with an error message"]
+    direction LR
+    B0(["Click<br/>Add subject"]) --> B1{"No plan<br/>yet?"}
+    B1 -- no --> B2{"Already 12<br/>subjects?"}
+    B2 -- no --> B3{"Name<br/>blank?"}
+    B3 -- no --> B4{"Name over<br/>40 chars?"}
+    B4 -- no --> B5{"Duplicate<br/>name?"}
+    B5 -- no --> B6{"Not<br/>YYYY-MM-DD?"}
+    B6 -- no --> B7{"Exam on or<br/>before start?"}
+    B7 -- no --> B8{"Over 365<br/>days away?"}
+    B8 -- no --> B9{"Difficulty<br/>not 1–5?"}
+    B9 -- no --> B10["Append subject<br/>to plan.subjects"]
+    B10 --> B11[/"Status: Added,<br/>table updated"/]
+    B1 -- yes --> BE[/"PlanInputError: message in<br/>Status, subjects unchanged"/]
+    B2 -- yes --> BE
+    B3 -- yes --> BE
+    B4 -- yes --> BE
+    B5 -- yes --> BE
+    B6 -- yes --> BE
+    B7 -- yes --> BE
+    B8 -- yes --> BE
+    B9 -- yes --> BE
+  end
+
+  subgraph S3["3 · Build my plan button — build_schedule() loops over the study days"]
+    direction LR
+    C0(["Click<br/>Build my plan"]) --> C1{"No plan<br/>yet?"}
+    C1 -- no --> C2{"No<br/>subjects?"}
+    C2 -- no --> C3["days = start date …<br/>last exam − 1 day"]
+    C3 --> C4{"Another<br/>day left?"}
+    C4 -- yes --> C5["active = subjects with<br/>exam after this day"]
+    C5 --> C6{"Exam in<br/>≤ 7 days?"}
+    C6 -- yes --> C7["weight =<br/>difficulty × 1.5"]
+    C6 -- no --> C8["weight =<br/>difficulty"]
+    C7 --> C9["hours = hours per day ×<br/>weights ÷ sum of weights"]
+    C8 --> C9
+    C9 --> C10["Write this<br/>day's row"]
+    C10 -- next day --> C4
+    C4 -- no --> C11["Schedule table<br/>and totals (Pandas)"]
+    C11 --> C12["Chart (Matplotlib)<br/>and study_plan.csv"]
+    C12 --> C13[/"Show summary, table,<br/>chart, download"/]
+    C13 --> C14(["End"])
+    C1 -- yes --> CE[/"PlanInputError: message<br/>in Status, outputs cleared"/]
+    C2 -- yes --> CE
+  end
+
+  S1 ~~~ S2
+  S2 ~~~ S3

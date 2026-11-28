@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kage Study Planner — UI sketch</title>
+<style>
+  /* Greyscale wireframe: boxes, labels and button positions only. */
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 40px; width: 1400px; background: #ffffff; color: #222222;
+         font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+  h1 { font-size: 30px; font-weight: 400; margin: 0 0 4px; }
+  .sub { color: #666666; margin: 0 0 24px; }
+  .cols { display: flex; gap: 48px; align-items: flex-start; }
+  .left { flex: 5; }
+  .right { flex: 7; }
+  .col-title { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #666666;
+               border-bottom: 2px solid #222222; padding-bottom: 6px; margin-bottom: 16px; }
+  .step { font-size: 19px; margin: 20px 0 10px; }
+  .step:first-of-type { margin-top: 0; }
+  label { display: block; font-size: 14px; color: #444444; margin: 10px 0 4px; }
+  .box { border: 1.5px solid #555555; border-radius: 6px; padding: 10px 12px; color: #999999;
+         background: #ffffff; min-height: 42px; }
+  .pair { display: flex; gap: 16px; }
+  .pair > div { flex: 1; }
+  .radio { display: flex; gap: 18px; padding: 8px 0; }
+  .radio span { display: inline-flex; align-items: center; gap: 6px; }
+  .radio i { width: 16px; height: 16px; border: 1.5px solid #555555; border-radius: 50%; display: inline-block; }
+  .btn { display: inline-block; border: 1.5px solid #222222; border-radius: 6px; padding: 10px 18px;
+         margin-top: 12px; font-size: 16px; background: #ffffff; }
+  .btn.primary { background: #222222; color: #ffffff; }
+  .out { border: 1.5px dashed #777777; border-radius: 6px; padding: 12px 14px; background: #f3f3f3;
+         color: #555555; margin-top: 12px; }
+  .out b { color: #222222; font-weight: 600; }
+  .tag { display: inline-block; min-width: 30px; text-align: center; font-size: 12px; font-weight: 700;
+         border-radius: 10px; padding: 2px 7px; margin-right: 8px; background: #222222; color: #ffffff; }
+  .tag.o { background: #ffffff; color: #222222; border: 1.5px solid #222222; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; }
+  th, td { border-bottom: 1px solid #bbbbbb; padding: 6px 8px; text-align: left; }
+  th { color: #222222; }
+  .chart { height: 190px; display: flex; align-items: flex-end; gap: 10px; padding: 12px 8px 0;
+           border-left: 1.5px solid #555555; border-bottom: 1.5px solid #555555; margin-top: 10px; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bar div { width: 100%; }
+  .dark { background: #555555; }
+  .light { background: #bbbbbb; }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: #666666; margin-top: 4px; }
+  .legend { margin-top: 28px; border-top: 1px solid #bbbbbb; padding-top: 14px; font-size: 14px; color: #444444;
+            display: flex; gap: 36px; }
+</style>
+</head>
+<body>
+  <h1>Kage Study Planner</h1>
+  <p class="sub">Wireframe — inputs on the left, outputs on the right. On a phone the two columns stack, inputs first.</p>
+
+  <div class="cols">
+    <div class="left">
+      <div class="col-title">Inputs</div>
+
+      <div class="step">1 · Your time</div>
+      <div class="pair">
+        <div>
+          <label><span class="tag">T1</span>Hours you can study each day</label>
+          <div class="box">e.g. 3</div>
+        </div>
+        <div>
+          <label><span class="tag">T2</span>Start date</label>
+          <div class="box">YYYY-MM-DD — blank for today</div>
+        </div>
+      </div>
+      <div class="btn"><span class="tag">B1</span>Start plan</div>
+
+      <div class="step">2 · Your exams</div>
+      <div class="pair">
+        <div>
+          <label><span class="tag">T3</span>Subject</label>
+          <div class="box">e.g. Physics</div>
+        </div>
+        <div>
+          <label><span class="tag">T4</span>Exam date</label>
+          <div class="box">YYYY-MM-DD</div>
+        </div>
+      </div>
+      <label><span class="tag">R1</span>How hard does it feel? (1 = easy · 5 = hard)</label>
+      <div class="radio">
+        <span><i></i>1</span><span><i></i>2</span><span><i></i>3</span><span><i></i>4</span><span><i></i>5</span>
+      </div>
+      <div class="btn"><span class="tag">B2</span>Add subject</div>
+
+      <div class="out"><span class="tag o">O1</span><b>Status</b> — success message or the exact validation error</div>
+
+      <div class="out">
+        <span class="tag o">O2</span><b>Subjects</b> table
+        <table>
+          <tr><th>Subject</th><th>Exam date</th><th>Difficulty</th><th>Days left</th></tr>
+          <tr><td>Maths</td><td>Sat 05 Dec 2026</td><td>4</td><td>4</td></tr>
+          <tr><td>Physics</td><td>Fri 11 Dec 2026</td><td>2</td><td>10</td></tr>
+        </table>
+      </div>
+
+      <div class="btn primary"><span class="tag o">B3</span>Build my plan</div>
+    </div>
+
+    <div class="right">
+      <div class="col-title">Outputs — 3 · Your plan</div>
+
+      <div class="out">
+        <span class="tag o">O3</span><b>Plan summary</b><br><br>
+        Maths — 11.67 h<br>Physics — 28.33 h<br>Total — 40.00 h<br>Start with: Maths today (3.00 h).
+      </div>
+
+      <div class="out">
+        <span class="tag o">O4</span><b>Plan chart</b> — stacked bar per day, dashed line on each exam date
+        <div class="chart">
+          <div class="bar"><div class="light" style="height:40px"></div><div class="dark" style="height:120px"></div></div>
+          <div class="bar"><div class="light" style="height:40px"></div><div class="dark" style="height:120px"></div></div>
+          <div class="bar"><div class="light" style="height:40px"></div><div class="dark" style="height:120px"></div></div>
+          <div class="bar"><div class="light" style="height:53px"></div><div class="dark" style="height:107px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+          <div class="bar"><div class="light" style="height:160px"></div></div>
+        </div>
+        <div class="axis"><span>Date →</span><span>Y axis: Study hours · Legend: one colour per subject</span></div>
+      </div>
+
+      <div class="out">
+        <span class="tag o">O5</span><b>Daily schedule</b> table
+        <table>
+          <tr><th>Date</th><th>Maths</th><th>Physics</th></tr>
+          <tr><td>Tue 01 Dec 2026</td><td>3.00</td><td>1.00</td></tr>
+          <tr><td>Fri 04 Dec 2026</td><td>2.67</td><td>1.33</td></tr>
+          <tr><td>Sat 05 Dec 2026</td><td>—</td><td>4.00</td></tr>
+        </table>
+      </div>
+
+      <div class="out"><span class="tag o">O6</span><b>Download</b> — study_plan.csv</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="tag">T</span>4 text boxes</span>
+    <span><span class="tag">R</span>1 radio group</span>
+    <span><span class="tag">B</span>3 buttons</span>
+    <span><span class="tag o">O</span>6 outputs (dashed boxes)</span>
+  </div>
+</body>
+</html>

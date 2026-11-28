@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Gradio and app output
+.gradio/
+study_plan.csv
+flagged/
+
+# Node (only used for tooling: mermaid-cli, lucide-static)
+node_modules/
+package-lock.json
+
+# Licensed ThreeUI assets — never publish (see README, "Landing page")
+landing/vendor/
+
+
+# Office and OS temp files
+~$*
+*.tmp
+Thumbs.db
+.DS_Store
