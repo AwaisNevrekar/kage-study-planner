@@ -22,10 +22,25 @@ UNEXPECTED_MESSAGE = (
 )
 
 APP_TITLE = "Kage Study Planner"
+# The toggle is plain HTML; static/app.js makes it work (system setting by default, choice saved).
 HEADER_HTML = """
 <header class="kage-header">
+  <div class="topbar">
+    <span class="brand">Kage</span>
+    <button type="button" class="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+    </button>
+  </div>
   <h1>Plan your exams, calmly.</h1>
-  <p>Tell us your study hours and exam dates. We'll share the time out fairly,
+  <p class="lede">Tell us your study hours and exam dates. We'll share the time out fairly,
   and give the next exam a little more.</p>
 </header>
 """
@@ -198,8 +213,8 @@ def build_plan(plan) -> tuple:
 
 
 def step_heading(number: int, title: str) -> str:
-    """Return the HTML for a step heading such as '1 · Your time'."""
-    return f'<h2 class="step">{number} · {title}</h2>'
+    """Return the HTML for a step heading: a numbered badge, then the title."""
+    return f'<h2 class="step"><span class="step-num">{number}</span>{title}</h2>'
 
 
 def add_time_inputs(parts: dict) -> None:
@@ -326,6 +341,7 @@ def launch_options() -> dict:
     return {
         "theme": theme.build_theme(),
         "css": theme.load_css(),
+        "js": theme.load_js(),
         "favicon_path": theme.favicon_path(),
         "allowed_paths": [str(theme.STATIC)],
         # An empty list hides Gradio's own footer links, which the user does not need.

@@ -8,6 +8,7 @@ that writes the file, so no repository clone is needed. Every cell except the
 last one (which launches the app) is executed here to prove that it runs.
 """
 
+import base64
 import tempfile
 from pathlib import Path
 
@@ -96,11 +97,31 @@ def module_cells() -> list:
     return cells
 
 
+def font_cell():
+    """Return a code cell that writes the Onest font file into static/fonts.
+
+    The font is a binary file, so it is stored as text (base64) and decoded when run.
+    That keeps the notebook self-contained: no download from another website.
+    """
+    data = (ROOT / "static" / "fonts" / "Onest.ttf").read_bytes()
+    text = base64.b64encode(data).decode("ascii")
+    code = (
+        "import base64\n\n"
+        f'FONT = "{text}"\n'
+        'with open("static/fonts/Onest.ttf", "wb") as font_file:\n'
+        "    font_file.write(base64.b64decode(FONT))"
+    )
+    return new_code_cell(code)
+
+
 def asset_cells() -> list:
     """Return cells that write the stylesheet and the icons into static/."""
-    cells = [new_markdown_cell("### Stylesheet and icons\nThe look of the screen.")]
+    cells = [new_markdown_cell("### Stylesheet, script, font and icons\nThe look of the screen.")]
     css = (ROOT / "static" / "app.css").read_text(encoding="utf-8")
     cells.append(writefile_cell("static/app.css", css))
+    script = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    cells.append(writefile_cell("static/app.js", script))
+    cells.append(font_cell())
     for icon in sorted((ROOT / "static" / "icons").glob("*.svg")):
         cells.append(writefile_cell(f"static/icons/{icon.name}", icon.read_text(encoding="utf-8")))
     return cells
@@ -112,7 +133,8 @@ def build_cells() -> list:
         new_markdown_cell(INTRO),
         new_code_cell("!pip install -q gradio numpy pandas matplotlib"),
         new_code_cell('import os\n\nos.makedirs("planner", exist_ok=True)\n'
-                      'os.makedirs("static/icons", exist_ok=True)'),
+                      'os.makedirs("static/icons", exist_ok=True)\n'
+                      'os.makedirs("static/fonts", exist_ok=True)'),
     ]
     cells += module_cells()
     cells += asset_cells()

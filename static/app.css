@@ -1,61 +1,102 @@
-/* Kage Study Planner: the Hisaab design language: light, airy, calm, one teal accent.
-   Every colour, size and space used below comes from the tokens in :root. */
+/* Kage Study Planner: the production study-planner design language.
+   Light, airy and calm in both modes. One indigo accent, soft gradient washes, big quiet type,
+   white cards, and motion that only moves transform and opacity.
+   Every colour, size, radius, shadow and duration below comes from the tokens in :root. */
+
+@font-face {
+  font-family: "Onest";
+  src: url("__FONT_URL__") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
-  /* colour */
-  --bg: #fbfaf7;
-  --surface: #f2f0ea;
-  --ink: #1c1b19;
-  --ink-2: #5f5b54;
-  --line: #d8d4cb;
-  --accent: #0f6b5c;
+  /* colour: surfaces, text, borders */
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eceffa;
+  --ink: #10131c;
+  --ink-2: #474d61;
+  --line: #dde2ef;
+  --line-strong: #767d94;
+
+  /* colour: accent and status */
+  --accent: #3d35c9;
   --accent-ink: #ffffff;
-  --danger-bg: #fbeae6;
+  --accent-soft: #e7e5fb;
+  --danger-bg: #fdeceb;
+  --danger-line: #b3261e;
+
+  /* colour: the gradient wash behind the page (never behind long text) */
+  --wash-1: #b8b0ff;
+  --wash-2: #8fe0d6;
+  --wash-3: #ffc9a8;
+  --wash-alpha: 45%;
 
   /* type: Onest only, fluid sizes */
-  --font: "Onest", ui-sans-serif, sans-serif;
+  --font: "Onest", ui-sans-serif, system-ui, sans-serif;
   --fs-sm: 14px;
   --fs-body: clamp(16px, 0.3vw + 15px, 17px);
-  --fs-lg: 21px;
-  --fs-h2: clamp(22px, 2vw + 14px, 28px);
-  --fs-h1: clamp(32px, 4vw + 16px, 46px);
+  --fs-lg: 20px;
+  --fs-h2: clamp(20px, 1.2vw + 14px, 24px);
+  --fs-h1: clamp(40px, 6vw + 8px, 76px);
   --lh-body: 1.55;
-  --tracking-head: -0.012em;
+  --tracking-head: -0.02em;
+  --tracking-display: -0.04em;
   --fw-body: 400;
-  --fw-head: 400;
+  --fw-head: 600;
   --fw-strong: 600;
 
   /* spacing scale */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
 
-  /* one radius */
-  --r: 10px;
+  /* two radii: controls and cards */
+  --r: 12px;
+  --r-lg: 24px;
+
+  /* shadows */
+  --shadow-1: 0 1px 2px rgba(16, 19, 28, 0.04), 0 8px 24px rgba(61, 53, 201, 0.06);
+  --shadow-2: 0 2px 4px rgba(16, 19, 28, 0.06), 0 16px 40px rgba(61, 53, 201, 0.12);
 
   /* motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --t-fast: 140ms;
-  --t: 240ms;
+  --t: 280ms;
+  --t-stagger: 70ms;
 
   /* status icons (Lucide circle-check and circle-alert, drawn in ink) */
-  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231c1b19' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
-  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231c1b19' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2310131c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2310131c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
 }
 
 /* Dark mode: the same tokens take darker values. Gradio adds the class "dark". */
 .dark {
-  --bg: #141413;
-  --surface: #1e1d1b;
-  --ink: #f2efe8;
-  --ink-2: #aaa59b;
-  --line: #2f2d2a;
-  --danger-bg: #3b1d17;
-  --accent: #4fb3a1;
-  --accent-ink: #141413;
-  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f2efe8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
-  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f2efe8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+  --bg: #0c0e16;
+  --surface: #151927;
+  --surface-2: #1e2336;
+  --ink: #eef0f8;
+  --ink-2: #a7adc2;
+  --line: #2a3047;
+  --line-strong: #7a819a;
+  --accent: #a9a1ff;
+  --accent-ink: #0c0e16;
+  --accent-soft: #272553;
+  --danger-bg: #3a1a1c;
+  --danger-line: #ff8a80;
+  --wash-1: #5a4fe0;
+  --wash-2: #0f8f97;
+  --wash-3: #b5563a;
+  --wash-alpha: 30%;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.35);
+  --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23eef0f8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23eef0f8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
 }
 
 /* ---------------------------------------------------------------- page */
+
+html { color-scheme: light; }
+html:has(body.dark) { color-scheme: dark; }
 
 body, .gradio-container {
   background: var(--bg);
@@ -65,48 +106,147 @@ body, .gradio-container {
   line-height: var(--lh-body);
 }
 
+/* The wash sits behind everything. Layer one follows the pointer (set by static/app.js),
+   layer two drifts slowly. Both move with transform only, and both stop for reduced motion. */
+/* The layers cover the whole page height (absolute, not fixed), so the wash is never cut off. */
+body { position: relative; overflow-x: clip; }
+body::before, body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+body::before {
+  background:
+    radial-gradient(38vmax 38vmax at 14% 0%, color-mix(in srgb, var(--wash-1) var(--wash-alpha), transparent), transparent 70%),
+    radial-gradient(34vmax 34vmax at 88% 0%, color-mix(in srgb, var(--wash-2) var(--wash-alpha), transparent), transparent 70%);
+  transform: translate3d(calc(var(--px, 0) * 36px), calc(var(--py, 0) * 36px), 0);
+  transition: transform 600ms var(--ease);
+}
+body::after {
+  background:
+    radial-gradient(30vmax 30vmax at 72% 100%, color-mix(in srgb, var(--wash-3) var(--wash-alpha), transparent), transparent 70%);
+}
+.gradio-container { background: transparent !important; position: relative; z-index: 1; }
+
 .gradio-container {
-  max-width: 1200px !important;
+  max-width: 1240px !important;
   margin-inline: auto !important;
   padding-inline: clamp(16px, 4vw, 48px) !important;
-  padding-block: var(--s6) var(--s7) !important;
+  padding-block: var(--s5) var(--s8) !important;
 }
+
+/* ---------------------------------------------------------------- hero */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s7);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+}
+.brand::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-toggle svg { width: 20px; height: 20px; }
+/* Light mode shows the moon (switch to dark); dark mode shows the sun (switch to light). */
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+.dark .theme-toggle .icon-sun { display: block; }
+.dark .theme-toggle .icon-moon { display: none; }
+.theme-toggle:hover { border-color: var(--accent); }
 
 .kage-header h1 {
   font-size: var(--fs-h1);
   font-weight: var(--fw-head);
-  letter-spacing: var(--tracking-head);
-  line-height: 1.1;
-  margin: 0 0 var(--s3);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.02;
+  max-width: 13ch;
+  margin: 0 0 var(--s4);
   color: var(--ink);
+  transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px), 0);
 }
 
-.kage-header p {
+.kage-header p.lede {
   font-size: var(--fs-lg);
   color: var(--ink-2);
-  max-width: 68ch;
-  margin: 0 0 var(--s5);
+  max-width: 52ch;
+  margin: 0 0 var(--s6);
+  transform: translate3d(calc(var(--px, 0) * -4px), calc(var(--py, 0) * -4px), 0);
 }
 
-/* The two columns breathe; they stack below 820px with the inputs first. */
-#layout { gap: var(--s7); }
+/* The two columns are cards; they stack below 820px with the inputs first. */
+#layout { gap: var(--s5); align-items: flex-start; }
 #layout > .column { min-width: 0; }
 
-@media (max-width: 819px) {
-  #layout { flex-direction: column; gap: var(--s6); }
-  #layout > .column { width: 100%; min-width: 0 !important; }
+#inputs, #plan {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s6);
+  box-shadow: var(--shadow-1);
 }
 
-/* Sections are separated by a hairline and space, not by boxes. */
+@media (max-width: 819px) {
+  #layout { flex-direction: column; gap: var(--s5); }
+  #layout > .column { width: 100%; min-width: 0 !important; }
+  #inputs, #plan { padding: var(--s5) var(--s4); }
+  .topbar { margin-bottom: var(--s6); }
+}
+
+/* Each step has a numbered badge, so the order of the screen is clear at a glance. */
 h2.step {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
   font-size: var(--fs-h2);
   font-weight: var(--fw-head);
   letter-spacing: var(--tracking-head);
   color: var(--ink);
-  border-top: 1px solid var(--line);
-  padding-top: var(--s5);
-  margin: var(--s4) 0 0;
+  margin: var(--s5) 0 0;
 }
+h2.step .step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-strong);
+}
+#inputs > .block:first-child h2.step, #plan > .block:first-child h2.step { margin-top: 0; }
 
 /* --------------------------------------------------------------- inputs */
 
@@ -115,14 +255,12 @@ h2.step {
 
 #inputs input[type="text"], #inputs textarea { min-height: 44px; }
 
-#inputs input:focus-visible, #inputs textarea:focus-visible, button:focus-visible {
+#inputs input:focus-visible, #inputs textarea:focus-visible, button:focus-visible, a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-#inputs button, #results button, #results a {
-  min-height: 44px;
-}
+#inputs button, #results button, #results a { min-height: 44px; }
 
 button.primary, button.secondary {
   font-weight: var(--fw-strong);
@@ -131,8 +269,8 @@ button.primary, button.secondary {
   align-self: flex-start;
   gap: var(--s2);
 }
-
-button.primary:hover { filter: brightness(0.94); }
+button.primary { box-shadow: var(--shadow-1) !important; }
+button.primary:hover { box-shadow: var(--shadow-2) !important; }
 button.primary:active, button.secondary:active { transform: translateY(1px); }
 button[disabled] { opacity: 0.6; cursor: progress; }
 
@@ -142,12 +280,12 @@ button.primary img { filter: invert(1); }
 .dark button.secondary img { filter: invert(1); }
 
 /* Difficulty choices are tap targets of at least 44px. */
-#inputs fieldset label { min-height: 44px; min-width: 44px; justify-content: center; }
+#inputs fieldset label { min-height: 44px; min-width: 44px; justify-content: center; border-radius: var(--r); }
 
 /* --------------------------------------------------------------- status */
 
 .status textarea {
-  background-color: var(--surface);
+  background-color: var(--surface-2);
   border-color: var(--line);
   color: var(--ink);
   resize: none;
@@ -165,37 +303,60 @@ button.primary img { filter: invert(1); }
 .status-error textarea {
   background-color: var(--danger-bg);
   background-image: var(--icon-alert);
-  border-color: var(--ink-2);
+  border-color: var(--danger-line);
 }
 
 /* ---------------------------------------------------------- empty states */
 
 .subjects-note { color: var(--ink-2); max-width: 68ch; }
 
-.plan-note {
-  min-height: 360px;
+/* The box is drawn on the inner element only, so it never gets a second border. */
+.plan-note-inner {
+  min-height: 280px;
   display: grid;
-  place-items: center;
+  place-content: center;
   text-align: center;
   color: var(--ink-2);
-  border-radius: var(--r);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  padding: var(--s6);
 }
 
-.plan-note-title { font-size: var(--fs-lg); color: var(--ink); margin: 0 0 var(--s1); }
+.plan-note-title { font-size: var(--fs-lg); font-weight: var(--fw-strong); color: var(--ink); margin: 0 0 var(--s1); }
 .plan-note p { margin: 0; }
 
 /* Loading: the reserved space becomes a quiet skeleton block. */
-.plan-note.loading { background: var(--surface); }
+.plan-note.loading .plan-note-inner { background: var(--surface-2); border-style: solid; border-color: var(--line); }
 
 /* --------------------------------------------------------------- results */
 
-#summary { font-size: var(--fs-lg); min-height: var(--s8); }
+/* The summary is the hero of the plan: big hours, one total under a hairline. */
+#summary {
+  background: var(--accent-soft);
+  border-radius: var(--r-lg);
+  padding: var(--s5) var(--s6);
+  min-height: var(--s8);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--t) var(--ease);
+}
 #summary p { margin: 0 0 var(--s1); }
 #summary strong { font-weight: var(--fw-strong); }
-#chart img { width: 100%; height: auto; }
+#chart img { width: 100%; height: auto; border-radius: var(--r); }
 .caption { color: var(--ink-2); font-size: var(--fs-sm); max-width: 68ch; }
 
-/* Tables: zebra rows, no vertical lines, numbers in tabular figures. */
+/* The receipt: the total sits under a hairline and the "Start with" line is quieter.
+   The total is always the second-last line. */
+#summary p:nth-last-child(2) {
+  border-top: 1px solid var(--line-strong);
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  font-size: var(--fs-h2) !important;
+}
+#summary p:last-child { color: var(--ink-2); font-size: var(--fs-body) !important; margin-top: var(--s3); }
+#summary .prose p { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
+#summary .num { font-variant-numeric: tabular-nums; }
+
+/* Tables: row hairlines only, numbers in tabular figures. */
 /* A wide table scrolls inside its own box; it must never widen the page. */
 .gradio-container { min-width: 0 !important; width: 100% !important; box-sizing: border-box; }
 .gradio-container .main { padding-inline: 0 !important; }
@@ -205,7 +366,7 @@ button.primary img { filter: invert(1); }
   max-width: 100%;
   box-sizing: border-box;
 }
-.kage-table { max-width: 100%; min-width: 0; overflow-x: auto; --font-mono: var(--font); }
+.kage-table { max-width: 100%; min-width: 0; overflow-x: auto; --font-mono: var(--font); border-radius: var(--r); }
 .kage-table * {
   font-family: var(--font) !important;
   border-left-width: 0 !important;
@@ -213,112 +374,140 @@ button.primary img { filter: invert(1); }
 }
 .kage-table .toolbar { display: none; }
 .kage-table .table-wrap { max-width: 100%; overflow-x: auto; }
-@media (max-width: 819px) {
-  .kage-table table, .kage-table th *, .kage-table td * { font-size: var(--fs-sm); }
-}
 .kage-table table, .kage-table th *, .kage-table td * {
   font-family: var(--font) !important;
   font-size: var(--fs-body);
   font-variant-numeric: tabular-nums;
 }
 .kage-table th, .kage-table td { border-left: 0 !important; border-right: 0 !important; }
-.kage-table th { font-weight: var(--fw-strong); }
+.kage-table th { font-weight: var(--fw-strong); background: var(--surface-2) !important; }
 .kage-table td:not(:first-child), .kage-table th:not(:first-child) { text-align: right; }
+/* Gradio draws the column lines as inset shadows. Tables here have row hairlines only. */
+.kage-table th, .kage-table td, .kage-table .body-cell { box-shadow: inset 0 -1px 0 var(--line) !important; }
+
+/* On a phone the tables use smaller text and tighter cells so four columns fit. */
+@media (max-width: 819px) {
+  .kage-table table, .kage-table th *, .kage-table td *,
+  .kage-table .cell-wrap, .kage-table th, .kage-table td { font-size: var(--fs-sm) !important; }
+  .kage-table .cell-wrap, .kage-table th, .kage-table td { padding: var(--s2) var(--s1) !important; }
+  .kage-table th *, .kage-table .header-content { padding: 0 !important; }
+}
 
 /* ---------------------------------------------------------------- motion */
 
+/* Results enter one after another. The delay is set per item, so the order reads top to bottom. */
 @media (prefers-reduced-motion: no-preference) {
-  button.primary, button.secondary {
-    transition: transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+  button.primary, button.secondary, .theme-toggle {
+    transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease),
+                border-color var(--t-fast) var(--ease);
   }
+  button.primary:hover { transform: translateY(-1px); }
 
   #results > *, .kage-table tbody tr, .status textarea {
     animation: kage-rise var(--t) var(--ease) both;
   }
+  #results > :nth-child(2) { animation-delay: var(--t-stagger); }
+  #results > :nth-child(3) { animation-delay: calc(var(--t-stagger) * 2); }
+  #results > :nth-child(4) { animation-delay: calc(var(--t-stagger) * 3); }
+  #results > :nth-child(5) { animation-delay: calc(var(--t-stagger) * 4); }
 
   .plan-note.loading { animation: kage-shimmer 1.6s ease-in-out infinite; }
+  body::after { animation: kage-drift 32s ease-in-out infinite alternate; }
+
+  /* A thin progress line at the top shows how far down a long page you are (where supported). */
+  @supports (animation-timeline: scroll()) {
+    .gradio-container::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      z-index: 10;
+      animation: kage-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Reduced motion: no drift, no pointer movement, no tilt. Things just fade in. */
+@media (prefers-reduced-motion: reduce) {
+  body::before { transform: none; transition: none; }
+  .kage-header h1, .kage-header p.lede, #summary { transform: none !important; }
+  #results > *, .status textarea { animation: kage-fade var(--t) linear both; }
 }
 
 @keyframes kage-rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-@keyframes kage-shimmer {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
+@keyframes kage-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kage-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes kage-drift {
+  from { transform: translate3d(-3vmax, -2vmax, 0); }
+  to { transform: translate3d(4vmax, 3vmax, 0); }
 }
+@keyframes kage-progress { to { transform: scaleX(1); } }
 
 /* --------------------------------------------------- accessibility polish */
 
-/* Radio buttons use ink, not the browser's default blue. */
-#inputs input[type="radio"] { accent-color: var(--ink); }
+/* Radio buttons use the accent, not the browser's default blue. */
+#inputs input[type="radio"] { accent-color: var(--accent); }
 
-/* The download link and Gradio's footer links are tap targets of at least 44px. */
-#results .download-link, footer a, footer button {
+/* The download link is a tap target of at least 44px. */
+#results .download-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   min-width: 44px;
 }
 
-/* Gradio's footer is readable on paper. */
-footer, footer a, footer button { color: var(--ink-2) !important; }
-
-/* On a phone the tables use smaller text and tighter cells so four columns fit. */
-@media (max-width: 819px) {
-  .kage-table .cell-wrap, .kage-table th, .kage-table td {
-    font-size: var(--fs-sm) !important;
-    padding: var(--s2) var(--s1) !important;
-  }
-}
-@media (max-width: 819px) {
-  .kage-table th *, .kage-table .header-content { font-size: var(--fs-sm) !important; padding: 0 !important; }
-}
-
 /* ------------------------------------------------------------------ tabs */
 
-/* Two plain text tabs: Planner and How it works. The open one has an ink underline. */
-.tab-container, .tab-wrapper { border: 0 !important; }
+/* Two named tabs as a segmented control: Planner and How it works. */
+.tab-wrapper, .tab-container { border: 0 !important; }
+.kage-header { margin-bottom: var(--s5); }
+.tab-container {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--s1);
+  padding: var(--s1);
+  background: var(--surface);
+  border: 1px solid var(--line) !important;
+  border-radius: 999px;
+  box-shadow: var(--shadow-1);
+}
+.tab-container::after { display: none !important; }
 button[role="tab"] {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
   color: var(--ink-2);
   min-height: 44px;
-  padding: var(--s2) var(--s4) var(--s2) 0;
-  margin-right: var(--s5);
+  padding: var(--s2) var(--s5);
   border: 0 !important;
-  border-bottom: 2px solid transparent !important;
+  border-radius: 999px;
   background: transparent !important;
 }
+button[role="tab"]:hover { color: var(--ink); }
 button[role="tab"].selected, button[role="tab"][aria-selected="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--ink) !important;
+  color: var(--accent-ink);
+  background: var(--accent) !important;
 }
-.tabitem { border: 0 !important; padding: var(--s4) 0 0 !important; background: transparent !important; }
+.tabitem { border: 0 !important; padding: var(--s5) 0 0 !important; background: transparent !important; }
 
-.guide { max-width: 68ch; }
+.guide {
+  max-width: 68ch;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s6);
+  box-shadow: var(--shadow-1);
+}
 .guide h2 { font-size: var(--fs-h2); font-weight: var(--fw-head); margin: var(--s5) 0 var(--s3); }
+.guide h2:first-child { margin-top: 0; }
 .guide li { margin-bottom: var(--s2); }
 
-/* The first step sits right under the tabs, so it needs no rule above it. */
-#inputs > .block:first-child h2.step, #plan > .block:first-child h2.step { border-top: 0; padding-top: 0; }
-.kage-header p { margin-bottom: var(--s4); }
-.plan-note { min-height: 240px; }
-
-/* ------------------------------------------------------------ receipt summary */
-
-/* The summary reads like a receipt: the total sits under a hairline and the
-   "Start with" line is quieter. The total is always the second-last line. */
-#summary p:nth-last-child(2) {
-  border-top: 1px solid var(--line);
-  margin-top: var(--s3);
-  padding-top: var(--s3);
-}
-#summary p:last-child { color: var(--ink-2); font-size: var(--fs-body); margin-top: var(--s3); }
-
-/* Gradio draws the column lines as inset shadows. Tables here have row hairlines only. */
-.kage-table th, .kage-table td, .kage-table .body-cell { box-shadow: inset 0 -1px 0 var(--line) !important; }
-
-/* Summary lines are large enough to read at a glance; the last line stays body size. */
-#summary .prose p { font-size: var(--fs-lg) !important; }
-#summary .prose p:last-child { font-size: var(--fs-body) !important; }
+/* Gradio's footer is readable on the page. */
+footer, footer a, footer button { color: var(--ink-2) !important; }

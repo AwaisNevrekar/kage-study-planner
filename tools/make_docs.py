@@ -696,7 +696,7 @@ def report_interface(doc, example: dict) -> None:
     doc.add_heading("4.2 What the chart tells the user", level=2)
     doc.add_paragraph(
         "Each bar is one day and its height is the hours available that day. The coloured "
-        "sections show where the time goes: the subject with the nearest exam is teal (the accent colour) and sits "
+        "sections show where the time goes: the subject with the nearest exam is indigo (the accent colour) and sits "
         "at the bottom. A dashed line marks each exam; after it that subject’s section "
         "disappears, so the user can see when each subject stops and the others take over.")
     add_picture(doc, crop_image(SHOTS / "05_mobile.png", REPORT / "mobile_top.png", 2700), 2.2,
@@ -774,11 +774,11 @@ def build_report() -> Path:
 # ------------------------------------------------------------------ slides
 
 SLIDES = ROOT / "docs" / "slides"
-SLIDE_INK = "1C1B19"
-SLIDE_INK_2 = "5F5B54"
-SLIDE_PAPER = "FBFAF7"
-SLIDE_PAPER_2 = "F2F0EA"
-SLIDE_ACCENT = "0F6B5C"
+SLIDE_INK = "10131C"
+SLIDE_INK_2 = "474D61"
+SLIDE_PAPER = "F4F6FB"
+SLIDE_PAPER_2 = "ECEFFA"
+SLIDE_ACCENT = "3D35C9"
 
 
 def slide_text(slide, left, top, width, height, lines, size=20, colour=SLIDE_INK, font="Calibri"):

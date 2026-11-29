@@ -20,7 +20,7 @@ LOOK = {
     "border_color_primary": "var(--line)",
     "border_color_accent": "var(--accent)",
     "color_accent": "var(--accent)",
-    "color_accent_soft": "var(--surface)",
+    "color_accent_soft": "var(--accent-soft)",
     "link_text_color": "var(--ink)",
     "loader_color": "var(--ink-2)",
     "shadow_drop": "none",
@@ -46,7 +46,7 @@ LOOK = {
     "block_info_text_size": "var(--fs-sm)",
     "input_background_fill": "var(--bg)",
     "input_background_fill_focus": "var(--bg)",
-    "input_border_color": "var(--ink-2)",
+    "input_border_color": "var(--line-strong)",
     "input_border_color_focus": "var(--accent)",
     "input_border_width": "1px",
     "input_radius": "var(--r)",
@@ -69,29 +69,29 @@ LOOK = {
     "button_primary_shadow_active": "none",
     "button_secondary_background_fill": "transparent",
     "button_secondary_background_fill_hover": "var(--surface)",
-    "button_secondary_border_color": "var(--ink)",
-    "button_secondary_border_color_hover": "var(--ink)",
+    "button_secondary_border_color": "var(--line-strong)",
+    "button_secondary_border_color_hover": "var(--accent)",
     "button_secondary_text_color": "var(--ink)",
     "button_secondary_text_color_hover": "var(--ink)",
     "button_secondary_shadow": "none",
     "button_secondary_shadow_hover": "none",
     "button_secondary_shadow_active": "none",
     "checkbox_background_color": "var(--bg)",
-    "checkbox_background_color_selected": "var(--ink)",
-    "checkbox_border_color": "var(--ink-2)",
+    "checkbox_background_color_selected": "var(--accent)",
+    "checkbox_border_color": "var(--line-strong)",
     "checkbox_border_color_focus": "var(--accent)",
-    "checkbox_border_color_selected": "var(--ink)",
+    "checkbox_border_color_selected": "var(--accent)",
     "checkbox_label_background_fill": "transparent",
-    "checkbox_label_background_fill_hover": "var(--surface)",
-    "checkbox_label_background_fill_selected": "var(--surface)",
-    "checkbox_label_border_color": "var(--ink-2)",
-    "checkbox_label_border_color_hover": "var(--ink)",
-    "checkbox_label_border_color_selected": "var(--ink)",
+    "checkbox_label_background_fill_hover": "var(--surface-2)",
+    "checkbox_label_background_fill_selected": "var(--accent-soft)",
+    "checkbox_label_border_color": "var(--line-strong)",
+    "checkbox_label_border_color_hover": "var(--accent)",
+    "checkbox_label_border_color_selected": "var(--accent)",
     "checkbox_label_border_width": "1px",
     "checkbox_label_text_color": "var(--ink)",
     "checkbox_label_text_color_selected": "var(--ink)",
     "checkbox_label_shadow": "none",
-    "table_even_background_fill": "var(--bg)",
+    "table_even_background_fill": "var(--surface)",
     "table_odd_background_fill": "var(--surface)",
     "table_border_color": "var(--line)",
     "table_radius": "var(--r)",
@@ -108,9 +108,11 @@ def build_theme() -> gr.themes.Base:
     """Return the Gradio theme: Onest font, no card chrome, light and calm colours.
 
     The same token is used for light and dark mode, because the tokens themselves
-    change value in dark mode (see static/app.css).
+    change value in dark mode (see static/app.css). The font is served from
+    static/fonts, so the page makes no request to any other website.
     """
-    theme = gr.themes.Base(font=[gr.themes.GoogleFont("Onest"), "ui-sans-serif", "sans-serif"])
+    # gr.themes.Font names a font without loading it from anywhere; the file comes from static/fonts.
+    theme = gr.themes.Base(font=[gr.themes.Font("Onest"), "ui-sans-serif", "system-ui", "sans-serif"])
     known_settings = theme.to_dict()["theme"]
     values = {}
     for name, value in LOOK.items():
@@ -120,11 +122,36 @@ def build_theme() -> gr.themes.Base:
     return theme.set(**values)
 
 
+def font_url() -> str:
+    """Return the address Gradio serves the Onest font file from.
+
+    The static folder is listed in allowed_paths (see launch_options in app.py), so
+    Gradio serves its files under /gradio_api/file=.
+    """
+    font_file = STATIC / "fonts" / "Onest.ttf"
+    return "/gradio_api/file=" + font_file.as_posix()
+
+
 def load_css() -> str:
-    """Return the text of static/app.css, or an empty string if the file is missing."""
+    """Return the text of static/app.css, or an empty string if the file is missing.
+
+    The placeholder __FONT_URL__ in the file is replaced by the font's address.
+    """
     css_file = STATIC / "app.css"
     if css_file.exists():
-        return css_file.read_text(encoding="utf-8")
+        return css_file.read_text(encoding="utf-8").replace("__FONT_URL__", font_url())
+    return ""
+
+
+def load_js() -> str:
+    """Return the text of static/app.js, or an empty string if the file is missing.
+
+    The script adds the theme toggle, pointer movement and number count-up. The app
+    works without it.
+    """
+    js_file = STATIC / "app.js"
+    if js_file.exists():
+        return js_file.read_text(encoding="utf-8")
     return ""
 
 

@@ -9,12 +9,15 @@ import pandas as pd
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 
-BG = "#fbfaf7"
-INK = "#1c1b19"
-INK_2 = "#5f5b54"
-LINE = "#d8d4cb"
-ACCENT = "#0f6b5c"
-INK_TINTS = ["#1c1b19", "#5f5b54", "#8f8a80", "#bcb7ac"]
+# The chart is an image, so it keeps the light card colours in both modes (see static/app.css).
+BG = "#ffffff"
+INK = "#10131c"
+INK_2 = "#474d61"
+LINE = "#dde2ef"
+ACCENT = "#3d35c9"
+# After the accent (nearest exam), other subjects cycle through these calm colours.
+# Each is at least 3:1 against the white background.
+SUBJECT_COLOURS = ["#2b8a99", "#c9663a", "#7c74e0", "#5b6786"]
 # A different pattern per subject, so the chart still reads without colour.
 HATCHES = ["", "//", "..", "xx", "\\\\", "++", "oo", "--", "||", "**", "OO", "/."]
 # Above this many days the bars are too thin for gaps between them.
@@ -55,7 +58,7 @@ def draw_bars(axes, schedule: pd.DataFrame, ordered: list) -> None:
         if number == 0:
             colour = ACCENT
         else:
-            colour = INK_TINTS[(number - 1) % len(INK_TINTS)]
+            colour = SUBJECT_COLOURS[(number - 1) % len(SUBJECT_COLOURS)]
         # Each subject is drawn as one stepped shape. This is much faster than
         # thousands of separate bars when the plan covers a whole year.
         # The hatch pattern is drawn in the edge colour, so the edge is the background colour.
