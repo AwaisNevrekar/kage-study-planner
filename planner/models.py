@@ -119,3 +119,27 @@ class SmartStudyPlan(StudyPlan):
         if days_until_exam <= self.URGENT_DAYS:
             return subject["difficulty"] * self.BOOST
         return float(subject["difficulty"])
+
+
+class EqualStudyPlan(StudyPlan):
+    """A plan with no rules: every subject counts the same on every day.
+
+    It is never shown as a plan. It only answers the question 'what would I get
+    if I just divided my hours equally?', so the screen can show the difference.
+    """
+
+    def weight(self, subject: dict, day: date) -> float:
+        """Return 1 for every subject, so each active subject gets an equal share."""
+        return 1.0
+
+
+def equal_split_totals(plan: StudyPlan) -> pd.Series:
+    """Return the total hours per subject if the same plan were split equally.
+
+    Input: a plan with at least one subject.
+    Returns: total hours per subject, rounded to 2 decimal places.
+    """
+    equal_plan = EqualStudyPlan(str(plan.hours_per_day), plan.start_date.isoformat())
+    # The same subjects are reused; only the weight rule is different.
+    equal_plan.subjects = list(plan.subjects)
+    return equal_plan.totals(equal_plan.build_schedule())

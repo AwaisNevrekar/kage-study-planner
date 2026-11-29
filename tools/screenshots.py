@@ -56,14 +56,14 @@ def add_subject(page, name: str, exam: str, difficulty: str) -> None:
     """Type one subject, choose its difficulty and click Add subject."""
     page.get_by_label("Subject", exact=True).fill(name)
     page.get_by_label("Exam date").fill(exam)
-    page.get_by_role("radio", name=difficulty).check()
+    page.get_by_role("radio", name=difficulty, exact=True).check()
     page.get_by_role("button", name="Add subject").click()
-    expect(page.get_by_label("Status")).to_have_value(re.compile(f"^Added {name}"), timeout=10000)
+    expect(page.get_by_label("Status", exact=True)).to_have_value(re.compile(f"^Added {name}"), timeout=10000)
 
 
 def expect_status(page, text: str) -> None:
     """Wait until the Status box shows exactly this message."""
-    expect(page.get_by_label("Status")).to_have_value(text, timeout=10000)
+    expect(page.get_by_label("Status", exact=True)).to_have_value(text, timeout=10000)
 
 
 def run_worked_example(page) -> None:
@@ -72,12 +72,17 @@ def run_worked_example(page) -> None:
     expect_status(page, "Plan started: 4.00 h a day from Tue 01 Dec 2026.")
     add_subject(page, "Maths", "2026-12-05", "4")
     add_subject(page, "Physics", "2026-12-11", "2")
+    page.get_by_label("Time you start studying each day").fill("16:00")
     page.get_by_role("button", name="Build my plan").click()
     summary = page.locator("#summary")
     for text in ("Maths: 11.67 h", "Physics: 28.33 h", "Total: 40.00 h",
                  "Start with: Maths today (3.00 h)."):
         expect(summary).to_contain_text(text, timeout=15000)
     expect(page.locator("#chart img")).to_be_visible(timeout=15000)
+    expect(page.locator("#comparison")).to_contain_text("Maths: 3.67 h more")
+    # Pomodoro from 16:00: the first session ends at 16:25 and the day ends at 20:50.
+    for clock in ("16:25", "20:50"):
+        expect(page.locator("#timetable")).to_contain_text(clock)
     expect_status(page, "Your plan is ready: 10 study days, 40.00 h in total.")
 
 
@@ -153,6 +158,11 @@ def shoot_landing(browser, url: str) -> None:
         for text in ("Maths 11.67 h", "Physics 28.33 h", "Total 40.00 h"):
             expect(page.locator(".strip-key")).to_contain_text(text)
         check_no_sideways_scroll(page, f"landing at {width} px")
+        # Each section plays its entrance when it scrolls into view, so visit them all first.
+        for section in page.locator(".landing section").all():
+            section.scroll_into_view_if_needed()
+            page.wait_for_timeout(900)
+        page.evaluate("window.scrollTo(0, 0)")
         save(page, name)
         page.close()
     page = browser.new_page(viewport=DESKTOP, device_scale_factor=2)
@@ -163,6 +173,55 @@ def shoot_landing(browser, url: str) -> None:
     save(page, "12_not_found.png")
     page.get_by_role("link", name="Back to Kage").click()
     expect(page.get_by_role("heading", name="Know what to study today.")).to_be_visible()
+    page.close()
+
+
+def show_december(page) -> None:
+    """Click Next month until the calendar shows December 2026."""
+    caption = page.locator("#month caption")
+    expect(caption).to_be_visible(timeout=15000)
+    for _ in range(24):
+        shown = caption.inner_text()
+        if "December 2026" in shown:
+            return
+        page.get_by_role("button", name="Next month").click()
+        # Wait until the grid really shows another month before looking again.
+        expect(caption).not_to_have_text(shown, timeout=15000)
+    raise AssertionError("The calendar never reached December 2026")
+
+
+def shoot_pages(browser, url: str) -> None:
+    """13_calendar.png and 14_activities.png. Saved items must survive reloading the page."""
+    page = open_page(browser, url, DESKTOP["width"], DESKTOP["height"])
+    start_plan(page, "4", "2026-12-01")
+    add_subject(page, "Maths", "2026-12-05", "4")
+    page.get_by_role("tab", name="Activities").click()
+    page.get_by_label("What you did").fill("Chemistry club")
+    page.get_by_label("Activity date").fill("2026-12-03")
+    page.get_by_label("Note (optional)").fill("Led the titration demo")
+    page.get_by_role("button", name="Save activity").click()
+    expect(page.get_by_label("Activity status")).to_have_value(
+        'Saved "Chemistry club". You have 1 saved.', timeout=10000)
+    save(page, "14_activities.png")
+    page.get_by_role("tab", name="Calendar").click()
+    page.get_by_label("What to remember").fill("Submit lab report")
+    page.get_by_label("Reminder date").fill("2026-12-10")
+    page.get_by_label("Reminder time (optional)").fill("16:00")
+    page.get_by_role("button", name="Save reminder").click()
+    expect(page.get_by_label("Reminder status")).to_have_value(
+        re.compile('^Saved "Submit lab report"'), timeout=10000)
+    show_december(page)
+    for text in ("Exam: Maths", "Reminder 16:00: Submit lab report", "Done: Chemistry club"):
+        expect(page.locator("#month")).to_contain_text(text)
+    check_no_sideways_scroll(page, "calendar")
+    save(page, "13_calendar.png")
+    # Activities and reminders live in the browser, so a reload must not lose them.
+    page.reload()
+    page.get_by_role("tab", name="Activities").click()
+    expect(page.get_by_role("gridcell", name="Chemistry club").first).to_be_visible(timeout=15000)
+    page.get_by_role("tab", name="Calendar").click()
+    expect(page.get_by_role("gridcell", name="Submit lab report").first).to_be_visible(timeout=15000)
+    print("Saved items survive a reload")
     page.close()
 
 
@@ -180,6 +239,7 @@ def main() -> None:
         shoot_width(browser, url, 1440, 900, "07_desktop_1440.png")
         shoot_tab_and_dark(browser, url)
         shoot_landing(browser, url)
+        shoot_pages(browser, url)
         browser.close()
     demo.close()
 

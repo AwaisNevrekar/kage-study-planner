@@ -55,7 +55,7 @@
   <h1>Kage Study Planner</h1>
   <p class="sub">Wireframe: inputs on the left, outputs on the right. On a phone the two columns stack, inputs first.</p>
 
-  <div class="tabs"><span class="tab">Home (landing page, links only)</span><span class="tab on">Planner</span><span class="tab">How it works (text only)</span></div>
+  <div class="tabs"><span class="tab">Home (landing page, links only)</span><span class="tab on">Planner</span><span class="tab">Calendar</span><span class="tab">Activities</span><span class="tab">How it works (text only)</span></div>
 
   <div class="cols">
     <div class="left">
@@ -71,6 +71,12 @@
           <label><span class="tag">T2</span>Start date</label>
           <div class="box">YYYY-MM-DD (blank = today)</div>
         </div>
+      </div>
+      <label><span class="tag">T5</span>Time you start studying each day</label>
+      <div class="box">HH:MM (blank = 09:00)</div>
+      <label><span class="tag">R2</span>How do you like to study?</label>
+      <div class="radio">
+        <span><i></i>Pomodoro</span><span><i></i>Long focus</span><span><i></i>No breaks</span>
       </div>
       <div class="btn"><span class="tag">B1</span>Start plan</div>
 
@@ -114,6 +120,19 @@
       </div>
 
       <div class="out">
+        <span class="tag o">O7</span><b>Comparison</b>: Maths 3.67 h more than an equal split, Physics 3.67 h less
+      </div>
+
+      <div class="out">
+        <span class="tag o">O8</span><b>Timetable</b> for the first day
+        <table>
+          <tr><th>Start</th><th>End</th><th>What</th></tr>
+          <tr><td>16:00</td><td>16:25</td><td>Maths</td></tr>
+          <tr><td>16:25</td><td>16:30</td><td>Break</td></tr>
+        </table>
+      </div>
+
+      <div class="out">
         <span class="tag o">O4</span><b>Plan chart</b>: stacked bar per day, dashed line on each exam date
         <div class="chart">
           <div class="bar"><div class="light" style="height:40px"></div><div class="dark" style="height:120px"></div></div>
@@ -141,14 +160,16 @@
       </div>
 
       <div class="out"><span class="tag o">O6</span><b>Download</b>: study_plan.csv</div>
+      <div class="out"><span class="tag o">O9</span><b>Calendar file</b>: study_plan.ics</div>
     </div>
   </div>
 
   <div class="legend">
-    <span><span class="tag">T</span>4 text boxes</span>
-    <span><span class="tag">R</span>1 radio group</span>
+    <span><span class="tag">T</span>5 text boxes</span>
+    <span><span class="tag">R</span>2 radio groups</span>
     <span><span class="tag">B</span>3 buttons</span>
-    <span><span class="tag o">O</span>6 outputs (dashed boxes)</span>
+    <span><span class="tag o">O</span>9 outputs (dashed boxes)</span>
+    <span>Calendar and Activities tabs: see section 2.4</span>
   </div>
 </body>
 </html>

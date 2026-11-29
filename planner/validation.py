@@ -5,13 +5,17 @@ message that is safe to show to the user word for word.
 """
 
 import math
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 MAX_HOURS = 16
 MAX_NAME_LENGTH = 40
 MAX_SUBJECTS = 12
 MAX_DAYS_AHEAD = 365
 DATE_FORMAT = "%Y-%m-%d"
+TIME_FORMAT = "%H:%M"
+MAX_TITLE_LENGTH = 60
+MAX_NOTE_LENGTH = 200
+MAX_ITEMS = 100
 
 
 class PlanInputError(ValueError):
@@ -149,3 +153,73 @@ def require_subjects(subjects: list) -> None:
     """
     if len(subjects) == 0:
         raise PlanInputError("Add at least one subject before building your plan.")
+
+
+# ------------------------------------------- study times, activities, reminders
+
+
+def parse_clock_time(text: str, when_blank: str) -> time:
+    """Turn text such as '16:00' into a time of day.
+
+    Inputs: the text typed, and the time to use when the box is blank ('' means
+    a blank box is not allowed). Returns: a datetime.time.
+    """
+    cleaned = str(text or "").strip()
+    if cleaned == "":
+        cleaned = when_blank
+    try:
+        return datetime.strptime(cleaned, TIME_FORMAT).time()
+    except ValueError:
+        raise PlanInputError("Use the time format HH:MM, for example 16:00.")
+
+
+def check_method(method: str, known_methods: list) -> str:
+    """Check that the study method is one of the choices on the screen."""
+    if method not in known_methods:
+        raise PlanInputError("Choose a study method from the list.")
+    return method
+
+
+def clean_title(text: str, what: str, example: str) -> str:
+    """Check the short text that names an activity or a reminder.
+
+    Inputs: the text typed, what it is ('what you did'), and an example.
+    Returns: the text with outer spaces removed.
+    """
+    cleaned = str(text or "").strip()
+    if cleaned == "":
+        raise PlanInputError(f"Type {what}, for example {example}.")
+    if len(cleaned) > MAX_TITLE_LENGTH:
+        raise PlanInputError("Keep it under 60 characters.")
+    return cleaned
+
+
+def clean_note(text: str) -> str:
+    """Check the optional note of an activity. A blank note is fine."""
+    cleaned = str(text or "").strip()
+    if len(cleaned) > MAX_NOTE_LENGTH:
+        raise PlanInputError("Keep the note under 200 characters.")
+    return cleaned
+
+
+def parse_activity_date(text: str) -> date:
+    """Read the date of an activity. A blank box means today."""
+    if str(text or "").strip() == "":
+        return date.today()
+    return parse_date(text, "2026-12-01")
+
+
+def parse_reminder_date(text: str) -> date:
+    """Read the date of a reminder. It cannot be blank: a reminder needs a day."""
+    if str(text or "").strip() == "":
+        raise PlanInputError("Enter the date of the reminder, for example 2026-12-10.")
+    return parse_date(text, "2026-12-10")
+
+
+def check_item_limit(item_count: int, what: str) -> None:
+    """Stop a new activity or reminder being saved when the list is full.
+
+    Inputs: how many are saved now, and the plural word for them ('activities').
+    """
+    if item_count >= MAX_ITEMS:
+        raise PlanInputError(f"You can keep up to 100 {what}. Remove one to add another.")

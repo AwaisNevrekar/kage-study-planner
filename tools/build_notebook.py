@@ -18,7 +18,8 @@ from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "notebooks" / "Kage_Study_Planner.ipynb"
-MODULES = ["__init__", "validation", "models", "formatting", "charts", "theme", "landing", "app"]
+MODULES = ["__init__", "validation", "models", "formatting", "charts", "theme", "feedback",
+           "sessions", "calendar_file", "tracker", "monthview", "pages", "landing", "app"]
 MODULE_NOTES = {
     "__init__": "Marks the `planner` folder as a Python package.",
     "validation": "Every input check and error message. `float()` is inside `try/except`.",
@@ -26,6 +27,12 @@ MODULE_NOTES = {
     "formatting": "Turns numbers and dates into the text and tables shown on screen.",
     "charts": "Draws the stacked bar chart with Matplotlib.",
     "theme": "Colours, font and stylesheet for the Gradio screen.",
+    "feedback": "Helpers every callback uses: a status message, or no change.",
+    "sessions": "Study methods (Pomodoro and others) and the timetable by the clock.",
+    "calendar_file": "Writes a calendar file (.ics) for a phone calendar.",
+    "tracker": "Activities and reminders: plain lists, checked before they are saved.",
+    "monthview": "Draws one month as a calendar grid.",
+    "pages": "The Calendar and Activities tabs and their callbacks.",
     "landing": "The landing page (Home tab) and the page-not-found page.",
     "app": "The three button callbacks and the Gradio screen (`build_demo`).",
 }

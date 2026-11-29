@@ -47,6 +47,8 @@ forms and tables are left-aligned because that is how they are read.
   `--s8` 72, `--s9` 120. Tight inside a group, wide between groups.
 - One corner radius: `--r` 10px. Round things (radio dots, the toggle) are circles.
 - No cards and no shadows. Areas are separated by space and a hairline.
+- Glass is used once: the tab bar stays at the top of the screen and the page shows through it,
+  blurred, as it scrolls underneath (`--glass`, `--glass-blur`). Nothing else is translucent.
 
 ## Icons
 
@@ -60,16 +62,25 @@ Real photographs only, in `static/photos`, with their source and licence in
 
 ## Motion
 
-Motion explains something or it is removed. It only moves transform and opacity.
+Motion explains something or it is removed. Keyframes only move transform and opacity; the
+photo on the home page is uncovered with a clip-path transition.
 
 | Moment | What it shows |
 |---|---|
+| A button dips while pressed, then a ring spreads from it | The click registered |
+| Scrolling down the home page, each section arrives its own way: the day strip fills in, the photo is uncovered left to right, the three rules follow one after another, the last line rises | Where you are in the page, and that the plan is built day by day |
 | The day strip on the landing page fills in, day by day | Hours being shared out across the days |
 | Summary hours count up when a plan is built | The plan was just calculated |
 | Results rise in one after another | Reading order: summary, chart, schedule, download |
-| Buttons press down 1 px | The click registered |
 
-With reduced motion, all of these become a plain fade or nothing.
+With reduced motion, all of these become a plain fade or nothing. With no script, the home page
+is simply visible: the hidden starting states are only switched on by `static/app.js`.
+
+## Month grid
+
+One month as a table, Monday first, a hairline around each day. Each day lists what is on it in
+words (Exam, Reminder, Done), never by colour. Today's number sits on the highlighter and is also
+marked "today" for screen readers. On a phone a day shows a count; the words are in the list beside it.
 
 ## States
 
@@ -77,6 +88,7 @@ With reduced motion, all of these become a plain fade or nothing.
 |---|---|
 | Empty, no plan | Dashed outline: "Your plan will appear here." and what to do first |
 | Empty, no subjects | "No subjects yet." with an example to type |
+| Empty, no activities or reminders | "Nothing saved yet." / "No reminders yet." with an example to type |
 | Loading | The button reads "Building your plan…" and is disabled; the outline becomes a quiet pulsing block |
 | Error | Status box with an alert icon, a red border and words that say how to fix it |
 | Unexpected error | "Something went wrong while building your plan. Your subjects are safe. Please try again." |

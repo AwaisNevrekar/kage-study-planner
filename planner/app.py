@@ -11,8 +11,9 @@ from pathlib import Path
 import gradio as gr
 import pandas as pd
 
-from planner import charts, formatting, landing, theme, validation
-from planner.models import SmartStudyPlan
+from planner import calendar_file, charts, formatting, landing, pages, sessions, theme, validation
+from planner.feedback import status_error, status_ok, unchanged
+from planner.models import SmartStudyPlan, equal_split_totals
 from planner.validation import PlanInputError
 
 logger = logging.getLogger("kage")
@@ -101,21 +102,6 @@ SHOW_STATUS_JS = """
 """
 
 
-def status_ok(message: str) -> dict:
-    """Return a Status box update for a success message."""
-    return gr.update(value=message, elem_classes=["status", "status-ok"])
-
-
-def status_error(message: str) -> dict:
-    """Return a Status box update for an error message (shown with the error style)."""
-    return gr.update(value=message, elem_classes=["status", "status-error"])
-
-
-def unchanged(count: int) -> tuple:
-    """Return 'leave this output as it is' for a number of outputs."""
-    return (gr.skip(),) * count
-
-
 def subjects_outputs(plan: SmartStudyPlan) -> tuple:
     """Return (empty-state note, Subjects table). The note shows only when there are no subjects."""
     table = formatting.subjects_table(plan.subjects, plan.start_date)
@@ -126,10 +112,11 @@ def subjects_outputs(plan: SmartStudyPlan) -> tuple:
 def cleared_plan_outputs() -> tuple:
     """Return values that empty the plan area and show the 'plan will appear here' note.
 
-    Order: placeholder note, results area, summary, chart, daily schedule, download.
+    Order: placeholder note, results area, summary, chart, daily schedule, download,
+    comparison, timetable, calendar file.
     """
     note = gr.update(visible=True, elem_classes=["plan-note"])
-    return (note, gr.update(visible=False), "", None, None, None)
+    return (note, gr.update(visible=False), "", None, None, None, "", None, None)
 
 
 def save_csv(schedule: pd.DataFrame) -> str:
@@ -147,16 +134,16 @@ def start_plan(hours_text: str, start_text: str) -> tuple:
     """Start plan button: check the two boxes and create a new, empty plan.
 
     Inputs: hours per day and start date, as typed.
-    Returns 10 values: status, plan, subjects note, subjects table, then the 6 plan outputs.
+    Returns 13 values: status, plan, subjects note, subjects table, then the 9 plan outputs.
     On an error only the status changes, so an existing plan is kept.
     """
     try:
         plan = SmartStudyPlan(hours_text, start_text)
     except PlanInputError as error:
-        return (status_error(str(error)),) + unchanged(9)
+        return (status_error(str(error)),) + unchanged(12)
     except Exception:
         logger.exception("Unexpected error in start_plan")
-        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(9)
+        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(12)
     message = formatting.plan_started_message(plan.hours_per_day, plan.start_date)
     return (status_ok(message), plan) + subjects_outputs(plan) + cleared_plan_outputs()
 
@@ -165,29 +152,46 @@ def add_subject(plan, name: str, exam_text: str, difficulty: int) -> tuple:
     """Add subject button: check one subject and add it to the plan.
 
     Inputs: the plan from the app's state, then subject name, exam date and difficulty.
-    Returns 12 values: status, plan, subjects note, subjects table, subject box,
-    exam date box, then the 6 plan outputs.
+    Returns 15 values: status, plan, subjects note, subjects table, subject box,
+    exam date box, then the 9 plan outputs.
     On an error only the status changes: the subjects and the typed inputs are kept.
     """
     try:
         validation.require_plan(plan)
         subject = plan.add_subject(name, exam_text, difficulty)
     except PlanInputError as error:
-        return (status_error(str(error)),) + unchanged(11)
+        return (status_error(str(error)),) + unchanged(14)
     except Exception:
         logger.exception("Unexpected error in add_subject")
-        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(11)
+        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(14)
     message = formatting.subject_added_message(subject)
     # The two empty strings clear the Subject and Exam date boxes for the next subject.
     return (status_ok(message), plan) + subjects_outputs(plan) + ("", "") + cleared_plan_outputs()
 
 
-def build_plan(plan) -> tuple:
-    """Build my plan button: make the schedule, totals, chart and CSV file.
+def timetable_outputs(plan, schedule, start_time_text: str, method: str) -> tuple:
+    """Make the day-one timetable and the calendar file for the whole plan.
 
-    Input: the plan from the app's state.
-    Returns 7 values: status, placeholder note, results area, summary, chart,
-    daily schedule, download. On an error the plan outputs are cleared.
+    Inputs: the plan, its schedule, the start time as typed and the study method.
+    Returns: (timetable update, path of the calendar file).
+    """
+    start_time = validation.parse_clock_time(start_time_text, sessions.DEFAULT_START_TIME)
+    validation.check_method(method, list(sessions.METHODS))
+    all_days = sessions.plan_sessions(schedule, plan.subjects, start_time, method)
+    first_day = formatting.format_date(plan.start_date)
+    timetable = gr.update(value=sessions.sessions_table(all_days[0]),
+                          label=f"Timetable for {first_day}")
+    events = sessions.plan_events(all_days, method)
+    return (timetable, calendar_file.save_calendar(events, "study_plan.ics"))
+
+
+def build_plan(plan, start_time_text: str = "", method: str = sessions.DEFAULT_METHOD) -> tuple:
+    """Build my plan button: make the schedule, totals, chart, timetable and files.
+
+    Inputs: the plan from the app's state, the start time as typed, the study method.
+    Returns 10 values: status, placeholder note, results area, summary, chart,
+    daily schedule, download, comparison, timetable, calendar file.
+    On an error the plan outputs are cleared.
     """
     try:
         validation.require_plan(plan)
@@ -197,6 +201,8 @@ def build_plan(plan) -> tuple:
         figure = charts.plot_plan(schedule, plan.subjects)
         table = formatting.schedule_table(schedule)
         csv_path = save_csv(schedule)
+        comparison = formatting.comparison_markdown(totals, equal_split_totals(plan))
+        extras = timetable_outputs(plan, schedule, start_time_text, method)
     except PlanInputError as error:
         return (status_error(str(error)),) + cleared_plan_outputs()
     except Exception:
@@ -204,7 +210,7 @@ def build_plan(plan) -> tuple:
         return (status_error(UNEXPECTED_MESSAGE),) + cleared_plan_outputs()
     message = formatting.plan_ready_message(schedule)
     shown = (gr.update(visible=False), gr.update(visible=True))
-    return (status_ok(message),) + shown + (summary, figure, table, csv_path)
+    return (status_ok(message),) + shown + (summary, figure, table, csv_path, comparison) + extras
 
 
 # ----------------------------------------------------------------- the screen
@@ -216,13 +222,18 @@ def step_heading(number: int, title: str) -> str:
 
 
 def add_time_inputs(parts: dict) -> None:
-    """Step 1: the Hours per day and Start date boxes and the Start plan button."""
+    """Step 1: hours, start date, start time, study method and the Start plan button."""
     gr.HTML(step_heading(1, "Your time"))
     with gr.Row():
         parts["hours"] = gr.Textbox(label="Hours you can study each day", placeholder="e.g. 3",
                                     min_width=200)
         parts["start"] = gr.Textbox(label="Start date", min_width=200,
                                     placeholder="YYYY-MM-DD (blank = today)")
+    # These two are read when Build my plan is clicked, to make the timetable.
+    parts["start_time"] = gr.Textbox(label="Time you start studying each day",
+                                     placeholder="HH:MM (blank = 09:00)")
+    parts["method"] = gr.Radio(choices=sessions.METHOD_CHOICES, value=sessions.DEFAULT_METHOD,
+                               label="How do you like to study?", elem_id="method")
     parts["start_button"] = gr.Button("Start plan", variant="secondary",
                                       icon=theme.icon_path("play"))
 
@@ -252,16 +263,21 @@ def add_status_and_subjects(parts: dict) -> None:
 
 
 def add_plan_outputs(parts: dict) -> None:
-    """Step 3: the placeholder note, then summary, chart, daily schedule and download."""
+    """Step 3: the placeholder note, then every output of the plan."""
     gr.HTML(step_heading(3, "Your plan"))
     parts["plan_note"] = gr.HTML(PLAN_NOTE_HTML, elem_classes=["plan-note"])
     with gr.Column(visible=False, elem_id="results") as results:
         parts["summary"] = gr.Markdown(elem_id="summary")
+        parts["comparison"] = gr.Markdown(elem_id="comparison")
+        parts["timetable"] = gr.Dataframe(label="Timetable", interactive=False,
+                                          elem_classes=["kage-table"], elem_id="timetable")
         parts["chart"] = gr.Plot(label="Plan chart", show_label=False, elem_id="chart")
         gr.Markdown(CHART_CAPTION, elem_classes=["caption"])
         parts["schedule"] = gr.Dataframe(label="Daily schedule", interactive=False,
                                          elem_classes=["kage-table"])
         parts["download"] = gr.File(label="Download", interactive=False)
+        parts["calendar_file"] = gr.File(label="Calendar file for your phone", interactive=False,
+                                         elem_id="calendar-file")
     parts["results"] = results
 
 
@@ -289,7 +305,8 @@ def finish_building() -> dict:
 def connect_buttons(parts: dict) -> None:
     """Connect each button (and the Enter key in its boxes) to its callback."""
     plan_area = [parts["plan_note"], parts["results"], parts["summary"], parts["chart"],
-                 parts["schedule"], parts["download"]]
+                 parts["schedule"], parts["download"], parts["comparison"], parts["timetable"],
+                 parts["calendar_file"]]
     subjects_area = [parts["subjects_note"], parts["subjects_table"]]
     start, add, build = parts["start_button"], parts["add_button"], parts["build_button"]
 
@@ -307,15 +324,17 @@ def connect_buttons(parts: dict) -> None:
         ).then(unlock_button, None, add).then(None, None, None, js=SHOW_STATUS_JS)
 
     build.click(show_building, None, [build, parts["plan_note"]]).then(
-        build_plan, parts["plan"], [parts["status"]] + plan_area, show_progress="minimal",
+        build_plan, [parts["plan"], parts["start_time"], parts["method"]],
+        [parts["status"]] + plan_area, show_progress="minimal",
     ).then(finish_building, None, build).then(None, None, None, js=SHOW_PLAN_JS)
 
 
 def build_demo() -> gr.Blocks:
-    """Build the whole screen: the Home, Planner and How it works tabs."""
+    """Build the whole screen: Home, Planner, Calendar, Activities and How it works."""
     with gr.Blocks(title=APP_TITLE) as demo:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
+        pages.add_saved_state(parts)
         gr.HTML(HEADER_HTML)
         # Home is the landing page. Its links open the Planner tab (see static/app.js).
         with gr.Tab("Home"):
@@ -330,9 +349,14 @@ def build_demo() -> gr.Blocks:
                     add_status_and_subjects(parts)
                 with gr.Column(scale=7, min_width=320, elem_id="plan"):
                     add_plan_outputs(parts)
+        with gr.Tab("Calendar") as calendar_tab:
+            pages.add_calendar_tab(parts)
+        with gr.Tab("Activities"):
+            pages.add_activities_tab(parts)
         with gr.Tab("How it works"):
             gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)
+        pages.connect(parts, demo, calendar_tab)
     return demo
 
 
