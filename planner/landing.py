@@ -179,7 +179,7 @@ def photo_html() -> str:
     if alt_file.exists():
         alt = alt_file.read_text(encoding="utf-8").splitlines()[0]
     address = "/gradio_api/file=" + photo_file.as_posix()
-    return f'<figure><img src="{address}" alt="{escape(alt)}" loading="lazy"></figure>'
+    return f'<figure><img src="{address}" alt="{escape(alt)}" decoding="async"></figure>'
 
 
 def landing_html() -> str:
