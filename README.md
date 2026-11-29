@@ -48,21 +48,8 @@ python run_app.py
 
 The planner opens at http://127.0.0.1:7860.
 
-### 3. On your computer — with the landing page
-
-```bash
-npm install @designcodeio/threeui      # ThreeUI Community package (MIT)
-python tools/setup_landing.py          # copies and checks the landing page files
-python server.py
-```
-
-Open http://127.0.0.1:8000. The landing page is at `/`, the planner at `/app`, and any other address
-shows the custom "page not found" screen.
-
-The landing page is the ThreeUI *Kage* page. Its files are copied into `landing/vendor/`, which is
-listed in `.gitignore`, so they are not published in this repository. `tools/setup_landing.py` checks
-every file against the SHA-256 values in `landing/manifest.json`. If you skip this step,
-`python server.py` still works and `/` goes straight to the planner.
+The page opens on the **Planner** tab. The **How it works** tab explains the rules and repeats the
+sample inputs below.
 
 ## Sample inputs
 
@@ -97,7 +84,6 @@ planner/charts.py       the Matplotlib chart
 planner/theme.py        colours, font and stylesheet
 planner/app.py          the three button callbacks and the Gradio screen
 run_app.py              starts the planner
-server.py               landing page + planner + 404 page
 tests/                  pytest tests (cases T1 to T12 from the requirements)
 tools/                  scripts that build the documents, notebook, screenshots and test log
 docs/                   requirements, test log, screenshots, report, slides, viva notes
@@ -115,6 +101,5 @@ python tools/screenshots.py        # runs the app in a browser and saves the scr
 
 - Font: Onest (SIL Open Font License), `static/fonts/`.
 - Icons: Lucide (ISC License), `static/icons/`.
-- Landing page: ThreeUI Community *Kage* landing page (MIT), not included in this repository.
 
 GitHub: https://github.com/AwaisNevrekar/kage-study-planner

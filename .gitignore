@@ -15,8 +15,6 @@ flagged/
 node_modules/
 package-lock.json
 
-# Licensed ThreeUI assets — never publish (see README, "Landing page")
-landing/vendor/
 
 
 # Office and OS temp files

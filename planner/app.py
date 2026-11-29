@@ -29,12 +29,31 @@ HEADER_HTML = """
   and give the next exam a little more.</p>
 </header>
 """
+HOW_IT_WORKS = """
+## How your time is shared
+
+1. **Harder subjects get more time.** Each subject's share of the day follows its difficulty (1 to 5).
+2. **The next exam gets a boost.** In the last 7 days before an exam, that subject counts 1.5 times.
+3. **A subject stops the day before its exam.** Its time then goes to the subjects that are left.
+
+Every day adds up to the hours you entered, so nothing is lost or added.
+
+## Try this example
+
+| Step | Type | Click |
+|---|---|---|
+| 1 | Hours `4`, start date `2026-12-01` | Start plan |
+| 2 | `Maths`, `2026-12-05`, difficulty 4 | Add subject |
+| 3 | `Physics`, `2026-12-11`, difficulty 2 | Add subject |
+| 4 | | Build my plan |
+
+You should see Maths 11.67 h, Physics 28.33 h and a total of 40.00 h.
+"""
 NO_SUBJECTS_NOTE = (
     "No subjects yet. Add your first exam — for example *Physics, 2026-12-11, difficulty 3*."
 )
 PLAN_NOTE_HTML = """
 <div class="plan-note-inner">
-  <span class="plan-note-mark" aria-hidden="true">影</span>
   <p class="plan-note-title">Your plan will appear here.</p>
   <p>Start by telling us how many hours a day you can study.</p>
 </div>
@@ -285,13 +304,17 @@ def build_demo() -> gr.Blocks:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
         gr.HTML(HEADER_HTML)
-        with gr.Row(equal_height=False, elem_id="layout"):
-            with gr.Column(scale=5, min_width=320, elem_id="inputs"):
-                add_time_inputs(parts)
-                add_exam_inputs(parts)
-                add_status_and_subjects(parts)
-            with gr.Column(scale=7, min_width=320, elem_id="plan"):
-                add_plan_outputs(parts)
+        # The planner is the first tab, so it is what the user sees when the page opens.
+        with gr.Tab("Planner"):
+            with gr.Row(equal_height=False, elem_id="layout"):
+                with gr.Column(scale=5, min_width=320, elem_id="inputs"):
+                    add_time_inputs(parts)
+                    add_exam_inputs(parts)
+                    add_status_and_subjects(parts)
+                with gr.Column(scale=7, min_width=320, elem_id="plan"):
+                    add_plan_outputs(parts)
+        with gr.Tab("How it works"):
+            gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)
     return demo
 
@@ -306,4 +329,6 @@ def launch_options() -> dict:
         "css": theme.load_css(),
         "favicon_path": theme.favicon_path(),
         "allowed_paths": [str(theme.STATIC)],
+        # An empty list hides Gradio's own footer links, which the user does not need.
+        "footer_links": [],
     }

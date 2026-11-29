@@ -280,3 +280,32 @@ footer, footer a, footer button { color: var(--ink-2) !important; }
 @media (max-width: 819px) {
   .kage-table th *, .kage-table .header-content { font-size: var(--fs-sm) !important; padding: 0 !important; }
 }
+
+/* ------------------------------------------------------------------ tabs */
+
+/* Two plain text tabs: Planner and How it works. The open one has an ink underline. */
+.tab-container, .tab-wrapper { border: 0 !important; }
+button[role="tab"] {
+  font-size: var(--fs-lg);
+  color: var(--ink-2);
+  min-height: 44px;
+  padding: var(--s2) var(--s4) var(--s2) 0;
+  margin-right: var(--s5);
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  background: transparent !important;
+}
+button[role="tab"].selected, button[role="tab"][aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink) !important;
+}
+.tabitem { border: 0 !important; padding: var(--s4) 0 0 !important; background: transparent !important; }
+
+.guide { max-width: 68ch; }
+.guide h2 { font-size: var(--fs-h2); font-weight: var(--fw-head); margin: var(--s5) 0 var(--s3); }
+.guide li { margin-bottom: var(--s2); }
+
+/* The first step sits right under the tabs, so it needs no rule above it. */
+#inputs > .block:first-child h2.step, #plan > .block:first-child h2.step { border-top: 0; padding-top: 0; }
+.kage-header p { margin-bottom: var(--s4); }
+.plan-note { min-height: 240px; }
