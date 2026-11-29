@@ -118,6 +118,23 @@ def shoot_width(browser, url: str, width: int, height: int, name: str) -> None:
     page.close()
 
 
+def shoot_tab_and_dark(browser, url: str) -> None:
+    """08_how_it_works.png (second tab) and 09_dark.png (dark mode, worked example)."""
+    page = open_page(browser, url, DESKTOP["width"], DESKTOP["height"])
+    page.get_by_role("tab", name="How it works").click()
+    expect(page.get_by_text("How your time is shared")).to_be_visible()
+    save(page, "08_how_it_works.png")
+    page.close()
+    context = browser.new_context(viewport=DESKTOP, device_scale_factor=2, color_scheme="dark")
+    page = context.new_page()
+    page.goto(url)
+    page.get_by_role("button", name="Start plan").wait_for()
+    run_worked_example(page)
+    check_no_sideways_scroll(page, "dark mode")
+    save(page, "09_dark.png")
+    context.close()
+
+
 def main() -> None:
     """Start the app, take every screenshot, then stop the app."""
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -130,6 +147,7 @@ def main() -> None:
         shoot_width(browser, url, 390, 844, "05_mobile.png")
         shoot_width(browser, url, 768, 1024, "06_tablet_768.png")
         shoot_width(browser, url, 1440, 900, "07_desktop_1440.png")
+        shoot_tab_and_dark(browser, url)
         browser.close()
     demo.close()
 

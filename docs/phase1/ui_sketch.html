@@ -10,6 +10,9 @@
          font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
   h1 { font-size: 30px; font-weight: 400; margin: 0 0 4px; }
   .sub { color: #666666; margin: 0 0 24px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1.5px solid #bbbbbb; margin: 0 0 24px; }
+  .tab { padding: 6px 0; font-size: 18px; color: #777777; }
+  .tab.on { color: #222222; border-bottom: 2px solid #222222; margin-bottom: -1.5px; }
   .cols { display: flex; gap: 48px; align-items: flex-start; }
   .left { flex: 5; }
   .right { flex: 7; }
@@ -51,6 +54,8 @@
 <body>
   <h1>Kage Study Planner</h1>
   <p class="sub">Wireframe — inputs on the left, outputs on the right. On a phone the two columns stack, inputs first.</p>
+
+  <div class="tabs"><span class="tab on">Planner</span><span class="tab">How it works (text only)</span></div>
 
   <div class="cols">
     <div class="left">

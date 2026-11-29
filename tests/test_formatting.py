@@ -100,4 +100,4 @@ def test_chart_gives_the_nearest_exam_the_accent_colour():
     first_shape = figure.axes[0].collections[0]
     assert first_shape.get_label() == "Maths"
     red, green, blue, _ = first_shape.get_facecolor()[0]
-    assert (round(red * 255), round(green * 255), round(blue * 255)) == (0xE0, 0x23, 0x1C)
+    assert (round(red * 255), round(green * 255), round(blue * 255)) == (0x0F, 0x6B, 0x5C)

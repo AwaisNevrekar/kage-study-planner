@@ -9,12 +9,12 @@ import pandas as pd
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 
-PAPER = "#f6f2ea"
-INK = "#16130f"
-INK_2 = "#5a544b"
-LINE = "#d9d1c3"
-ACCENT = "#e0231c"
-INK_TINTS = ["#16130f", "#5a544b", "#8f877a", "#bdb5a7"]
+BG = "#fbfaf7"
+INK = "#1c1b19"
+INK_2 = "#5f5b54"
+LINE = "#d8d4cb"
+ACCENT = "#0f6b5c"
+INK_TINTS = ["#1c1b19", "#5f5b54", "#8f8a80", "#bcb7ac"]
 # A different pattern per subject, so the chart still reads without colour.
 HATCHES = ["", "//", "..", "xx", "\\\\", "++", "oo", "--", "||", "**", "OO", "/."]
 # Above this many days the bars are too thin for gaps between them.
@@ -58,14 +58,14 @@ def draw_bars(axes, schedule: pd.DataFrame, ordered: list) -> None:
             colour = INK_TINTS[(number - 1) % len(INK_TINTS)]
         # Each subject is drawn as one stepped shape. This is much faster than
         # thousands of separate bars when the plan covers a whole year.
-        # The hatch pattern is drawn in the edge colour, so the edge is paper-coloured.
+        # The hatch pattern is drawn in the edge colour, so the edge is the background colour.
         axes.fill_between(edges, bottom, bottom + hours, step="post", facecolor=colour,
-                          edgecolor=PAPER, linewidth=0, label=subject["name"],
+                          edgecolor=BG, linewidth=0, label=subject["name"],
                           hatch=HATCHES[number % len(HATCHES)])
         bottom = bottom + hours
     if day_count <= MAX_DAYS_WITH_GAPS:
-        # Thin paper-coloured lines between the days make each day read as its own bar.
-        axes.vlines(edges, 0, bottom.max(), color=PAPER, linewidth=4)
+        # Thin background-coloured lines between the days make each day read as its own bar.
+        axes.vlines(edges, 0, bottom.max(), color=BG, linewidth=4)
 
 
 def draw_exam_lines(axes, schedule: pd.DataFrame, ordered: list, top: float) -> None:
@@ -105,8 +105,8 @@ def label_days(axes, schedule: pd.DataFrame) -> None:
 
 
 def style_axes(axes, top: float) -> None:
-    """Apply the paper-and-ink look: labels, title, grid and no top or right border."""
-    axes.set_facecolor(PAPER)
+    """Apply the light and calm look: labels, title, grid and no top or right border."""
+    axes.set_facecolor(BG)
     axes.set_xlabel("Date", color=INK_2)
     axes.set_ylabel("Study hours", color=INK_2)
     axes.set_title("Your study plan", loc="left", color=INK, fontsize=20, pad=48)
@@ -132,7 +132,7 @@ def plot_plan(schedule: pd.DataFrame, subjects: list) -> Figure:
     # rc_context sets the font for this chart only, not for the whole program.
     with matplotlib.rc_context({"font.family": chart_font(), "font.size": 15}):
         # Figure() is used instead of pyplot so no figure stays open in memory afterwards.
-        figure = Figure(figsize=(10, 5.6), dpi=150, facecolor=PAPER, layout="tight")
+        figure = Figure(figsize=(10, 5.6), dpi=150, facecolor=BG, layout="tight")
         axes = figure.subplots()
         draw_bars(axes, schedule, ordered)
         draw_exam_lines(axes, schedule, ordered, top)

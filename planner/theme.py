@@ -12,15 +12,15 @@ STATIC = Path(__file__).resolve().parent.parent / "static"
 
 # Gradio setting -> value. Each value is a token from static/app.css or a plain CSS value.
 LOOK = {
-    "body_background_fill": "var(--paper)",
+    "body_background_fill": "var(--bg)",
     "body_text_color": "var(--ink)",
     "body_text_size": "var(--fs-body)",
-    "background_fill_primary": "var(--paper)",
-    "background_fill_secondary": "var(--paper-2)",
+    "background_fill_primary": "var(--bg)",
+    "background_fill_secondary": "var(--surface)",
     "border_color_primary": "var(--line)",
     "border_color_accent": "var(--accent)",
     "color_accent": "var(--accent)",
-    "color_accent_soft": "var(--paper-2)",
+    "color_accent_soft": "var(--surface)",
     "link_text_color": "var(--ink)",
     "loader_color": "var(--ink-2)",
     "shadow_drop": "none",
@@ -44,8 +44,8 @@ LOOK = {
     "block_title_text_weight": "400",
     "block_info_text_color": "var(--ink-2)",
     "block_info_text_size": "var(--fs-sm)",
-    "input_background_fill": "var(--paper)",
-    "input_background_fill_focus": "var(--paper)",
+    "input_background_fill": "var(--bg)",
+    "input_background_fill_focus": "var(--bg)",
     "input_border_color": "var(--ink-2)",
     "input_border_color_focus": "var(--accent)",
     "input_border_width": "1px",
@@ -68,7 +68,7 @@ LOOK = {
     "button_primary_shadow_hover": "none",
     "button_primary_shadow_active": "none",
     "button_secondary_background_fill": "transparent",
-    "button_secondary_background_fill_hover": "var(--paper-2)",
+    "button_secondary_background_fill_hover": "var(--surface)",
     "button_secondary_border_color": "var(--ink)",
     "button_secondary_border_color_hover": "var(--ink)",
     "button_secondary_text_color": "var(--ink)",
@@ -76,14 +76,14 @@ LOOK = {
     "button_secondary_shadow": "none",
     "button_secondary_shadow_hover": "none",
     "button_secondary_shadow_active": "none",
-    "checkbox_background_color": "var(--paper)",
+    "checkbox_background_color": "var(--bg)",
     "checkbox_background_color_selected": "var(--ink)",
     "checkbox_border_color": "var(--ink-2)",
     "checkbox_border_color_focus": "var(--accent)",
     "checkbox_border_color_selected": "var(--ink)",
     "checkbox_label_background_fill": "transparent",
-    "checkbox_label_background_fill_hover": "var(--paper-2)",
-    "checkbox_label_background_fill_selected": "var(--paper-2)",
+    "checkbox_label_background_fill_hover": "var(--surface)",
+    "checkbox_label_background_fill_selected": "var(--surface)",
     "checkbox_label_border_color": "var(--ink-2)",
     "checkbox_label_border_color_hover": "var(--ink)",
     "checkbox_label_border_color_selected": "var(--ink)",
@@ -91,8 +91,8 @@ LOOK = {
     "checkbox_label_text_color": "var(--ink)",
     "checkbox_label_text_color_selected": "var(--ink)",
     "checkbox_label_shadow": "none",
-    "table_even_background_fill": "var(--paper)",
-    "table_odd_background_fill": "var(--paper-2)",
+    "table_even_background_fill": "var(--bg)",
+    "table_odd_background_fill": "var(--surface)",
     "table_border_color": "var(--line)",
     "table_radius": "var(--r)",
     "table_text_color": "var(--ink)",
@@ -105,7 +105,7 @@ LOOK = {
 
 
 def build_theme() -> gr.themes.Base:
-    """Return the Gradio theme: Onest font, no card chrome, paper and ink colours.
+    """Return the Gradio theme: Onest font, no card chrome, light and calm colours.
 
     The same token is used for light and dark mode, because the tokens themselves
     change value in dark mode (see static/app.css).

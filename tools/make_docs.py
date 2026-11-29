@@ -24,10 +24,10 @@ from docx.shared import Inches, Pt, RGBColor
 ROOT = Path(__file__).resolve().parent.parent
 PHASE1 = ROOT / "docs" / "phase1"
 
-INK = RGBColor(0x16, 0x13, 0x0F)
-INK_2 = RGBColor(0x5A, 0x54, 0x4B)
-ACCENT = RGBColor(0xE0, 0x23, 0x1C)
-HEADER_FILL = "ECE6DA"
+INK = RGBColor(0x1C, 0x1B, 0x19)
+INK_2 = RGBColor(0x5F, 0x5B, 0x54)
+ACCENT = RGBColor(0x0F, 0x6B, 0x5C)
+HEADER_FILL = "F2F0EA"
 
 PROJECT_TITLE = "Kage Study Planner"
 COURSE = "DBT7286 Programming and Problem-Solving"
@@ -348,7 +348,8 @@ def add_front_end_section(doc) -> None:
     doc.add_heading("2. Front end and features", level=1)
     doc.add_paragraph(
         "The screen has two areas. The inputs are on the left and the plan is on the right. "
-        "On a phone the two areas stack, with the inputs first.")
+        "On a phone the two areas stack, with the inputs first. A tab strip at the top has two tabs: "
+        "Planner (opens first, holds every control) and How it works (text only, no controls).")
     doc.add_heading("2.1 User tasks", level=2)
     add_table(doc, TASKS_HEADER, TASKS_ROWS, [1.4, 2.1, 0.9, 2.1])
     doc.add_heading("2.2 Interface sketch", level=2)
@@ -700,7 +701,7 @@ def report_interface(doc, example: dict) -> None:
     doc.add_heading("4.2 What the chart tells the user", level=2)
     doc.add_paragraph(
         "Each bar is one day and its height is the hours available that day. The coloured "
-        "sections show where the time goes: the subject with the nearest exam is red and sits "
+        "sections show where the time goes: the subject with the nearest exam is teal (the accent colour) and sits "
         "at the bottom. A dashed line marks each exam; after it that subject’s section "
         "disappears, so the user can see when each subject stops and the others take over.")
     add_picture(doc, crop_image(SHOTS / "05_mobile.png", REPORT / "mobile_top.png", 2700), 2.2,
@@ -734,6 +735,29 @@ def report_findings(doc, plans: dict) -> None:
                ["[MEMBER — WORK DONE]", ""]], [2.5, 4.0])
 
 
+def report_ai_tools(doc) -> None:
+    """Report section 5.5: the AI tools used, because the course brief requires it."""
+    doc.add_heading("5.5 AI tools used", level=2)
+    doc.add_paragraph(
+        "The course brief asks for each AI tool to be named, with what it was used for, how its "
+        "output was used and how it was checked.")
+    row = [
+        "Claude Code (Anthropic)",
+        "Planning the project from the brief; writing the Python code, tests, notebook, report "
+        "and slides; building and testing the Gradio screen.",
+        "Code and documents were written into this repository by the tool, then run and changed "
+        "step by step.",
+        "pytest (63 tests); a test log and the numbers in this report produced by running the code; "
+        "the 11.67 / 28.33 / 40.00 totals worked out by hand in section 4.1; the app run in a real "
+        "browser at four screen widths, in light and dark mode; every generated page opened and read.",
+    ]
+    add_table(doc, ["Tool", "Used for", "How the output was used", "How it was checked"],
+              [row], [1.1, 1.8, 1.6, 2.0], size=9)
+    doc.add_paragraph(
+        "[CONFIRM before submitting: describe your own review of the code, what you tested "
+        "yourself, and which parts each member can explain in the viva.]")
+
+
 def build_report() -> Path:
     """Build docs/report/Kage_Study_Planner_Report.docx and return its path."""
     REPORT.mkdir(parents=True, exist_ok=True)
@@ -747,6 +771,7 @@ def build_report() -> Path:
     report_testing(doc)
     report_interface(doc, plans["smart"])
     report_findings(doc, plans)
+    report_ai_tools(doc)
     path = REPORT / "Kage_Study_Planner_Report.docx"
     doc.save(str(path))
     return path
@@ -755,11 +780,11 @@ def build_report() -> Path:
 # ------------------------------------------------------------------ slides
 
 SLIDES = ROOT / "docs" / "slides"
-SLIDE_INK = "16130F"
-SLIDE_INK_2 = "5A544B"
-SLIDE_PAPER = "F6F2EA"
-SLIDE_PAPER_2 = "ECE6DA"
-SLIDE_ACCENT = "E0231C"
+SLIDE_INK = "1C1B19"
+SLIDE_INK_2 = "5F5B54"
+SLIDE_PAPER = "FBFAF7"
+SLIDE_PAPER_2 = "F2F0EA"
+SLIDE_ACCENT = "0F6B5C"
 
 
 def slide_text(slide, left, top, width, height, lines, size=20, colour=SLIDE_INK, font="Calibri"):
@@ -784,7 +809,7 @@ def slide_text(slide, left, top, width, height, lines, size=20, colour=SLIDE_INK
 
 
 def new_slide(deck, title: str, number: int):
-    """Add a paper-coloured slide with a title, a short red rule and a slide number."""
+    """Add a light slide with a title, a short accent rule and a slide number."""
     from pptx.dml.color import RGBColor as SlideColour
     from pptx.util import Inches as SlideInches
 
