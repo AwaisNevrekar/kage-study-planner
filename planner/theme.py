@@ -4,6 +4,7 @@ The colours, sizes and spacing are CSS variables ("tokens") defined once in
 static/app.css. The theme below points Gradio's own settings at those tokens.
 """
 
+import re
 from pathlib import Path
 
 import gradio as gr
@@ -16,11 +17,11 @@ LOOK = {
     "body_text_color": "var(--ink)",
     "body_text_size": "var(--fs-body)",
     "background_fill_primary": "var(--bg)",
-    "background_fill_secondary": "var(--surface)",
+    "background_fill_secondary": "var(--surface-2)",
     "border_color_primary": "var(--line)",
-    "border_color_accent": "var(--accent)",
-    "color_accent": "var(--accent)",
-    "color_accent_soft": "var(--accent-soft)",
+    "border_color_accent": "var(--ink)",
+    "color_accent": "var(--ink)",
+    "color_accent_soft": "var(--surface-2)",
     "link_text_color": "var(--ink)",
     "loader_color": "var(--ink-2)",
     "shadow_drop": "none",
@@ -47,11 +48,11 @@ LOOK = {
     "input_background_fill": "var(--bg)",
     "input_background_fill_focus": "var(--bg)",
     "input_border_color": "var(--line-strong)",
-    "input_border_color_focus": "var(--accent)",
+    "input_border_color_focus": "var(--ink)",
     "input_border_width": "1px",
     "input_radius": "var(--r)",
     "input_shadow": "none",
-    "input_shadow_focus": "0 0 0 2px var(--accent)",
+    "input_shadow_focus": "0 0 0 2px var(--ink)",
     "input_padding": "var(--s3) var(--s4)",
     "input_text_size": "var(--fs-body)",
     "input_placeholder_color": "var(--ink-2)",
@@ -60,39 +61,39 @@ LOOK = {
     "button_medium_radius": "var(--r)",
     "button_primary_background_fill": "var(--accent)",
     "button_primary_background_fill_hover": "var(--accent)",
-    "button_primary_border_color": "var(--accent)",
-    "button_primary_border_color_hover": "var(--accent)",
+    "button_primary_border_color": "var(--accent-ink)",
+    "button_primary_border_color_hover": "var(--accent-ink)",
     "button_primary_text_color": "var(--accent-ink)",
     "button_primary_text_color_hover": "var(--accent-ink)",
     "button_primary_shadow": "none",
     "button_primary_shadow_hover": "none",
     "button_primary_shadow_active": "none",
     "button_secondary_background_fill": "transparent",
-    "button_secondary_background_fill_hover": "var(--surface)",
+    "button_secondary_background_fill_hover": "var(--surface-2)",
     "button_secondary_border_color": "var(--line-strong)",
-    "button_secondary_border_color_hover": "var(--accent)",
+    "button_secondary_border_color_hover": "var(--ink)",
     "button_secondary_text_color": "var(--ink)",
     "button_secondary_text_color_hover": "var(--ink)",
     "button_secondary_shadow": "none",
     "button_secondary_shadow_hover": "none",
     "button_secondary_shadow_active": "none",
     "checkbox_background_color": "var(--bg)",
-    "checkbox_background_color_selected": "var(--accent)",
+    "checkbox_background_color_selected": "var(--ink)",
     "checkbox_border_color": "var(--line-strong)",
-    "checkbox_border_color_focus": "var(--accent)",
-    "checkbox_border_color_selected": "var(--accent)",
+    "checkbox_border_color_focus": "var(--ink)",
+    "checkbox_border_color_selected": "var(--ink)",
     "checkbox_label_background_fill": "transparent",
     "checkbox_label_background_fill_hover": "var(--surface-2)",
-    "checkbox_label_background_fill_selected": "var(--accent-soft)",
+    "checkbox_label_background_fill_selected": "var(--surface-2)",
     "checkbox_label_border_color": "var(--line-strong)",
-    "checkbox_label_border_color_hover": "var(--accent)",
-    "checkbox_label_border_color_selected": "var(--accent)",
+    "checkbox_label_border_color_hover": "var(--ink)",
+    "checkbox_label_border_color_selected": "var(--ink)",
     "checkbox_label_border_width": "1px",
     "checkbox_label_text_color": "var(--ink)",
     "checkbox_label_text_color_selected": "var(--ink)",
     "checkbox_label_shadow": "none",
-    "table_even_background_fill": "var(--surface)",
-    "table_odd_background_fill": "var(--surface)",
+    "table_even_background_fill": "var(--bg)",
+    "table_odd_background_fill": "var(--bg)",
     "table_border_color": "var(--line)",
     "table_radius": "var(--r)",
     "table_text_color": "var(--ink)",
@@ -165,6 +166,22 @@ def icon_path(name: str):
     if icon_file.exists():
         return str(icon_file)
     return None
+
+
+def icon_svg(name: str) -> str:
+    """Return an icon from static/icons as inline SVG text, or '' if the file is missing.
+
+    Inline SVG is drawn in the colour of the text around it, so one icon file works
+    in light and dark mode. The icon is decoration, so screen readers skip it.
+    """
+    icon_file = STATIC / "icons" / f"{name}.svg"
+    if not icon_file.exists():
+        return ""
+    text = icon_file.read_text(encoding="utf-8")
+    # Keep only the drawing: drop the licence comment in front and the file's own class.
+    text = text[text.index("<svg"):]
+    text = re.sub(r'\s+class="[^"]*"', "", text, count=1)
+    return text.replace("<svg", '<svg class="icon" aria-hidden="true"', 1).strip()
 
 
 def favicon_path():

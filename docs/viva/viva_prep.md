@@ -6,10 +6,10 @@ Short answers in simple words. File and function names are given so you can open
 
 | Time | Do | Say |
 |---|---|---|
-| 0 to 10 s | Run `python run_app.py` (or open the Colab link). | "This is Kage Study Planner. It splits study time fairly between exams." |
+| 0 to 10 s | Run `python run_app.py` (or open the Colab link). Click **Plan my exams**. | "This is Kage Study Planner. It splits study time fairly between exams." |
 | 10 to 20 s | Type `4` and `2026-12-01`, click **Start plan**. | "I can study 4 hours a day from 1 December. Status says the plan started." |
 | 20 to 35 s | Add `Maths`, `2026-12-05`, difficulty 4. Add `Physics`, `2026-12-11`, difficulty 2. | "Two subjects. Maths is harder and its exam is first." |
-| 35 to 45 s | Click **Build my plan**. Point at the summary and chart. | "Maths 11.67 hours, Physics 28.33, total 40. That is 10 days times 4 hours. The indigo bar is the next exam; the dashed lines are exam days." |
+| 35 to 45 s | Click **Build my plan**. Point at the summary and chart. | "Maths 11.67 hours, Physics 28.33, total 40. That is 10 days times 4 hours. The highlighted bar is the next exam; the dashed lines are exam days." |
 | 45 to 55 s | Type `three` in the hours box, click **Start plan**. | "Invalid input. `float()` raises `ValueError`, we catch it and show this message. Nothing was saved." |
 | 55 to 60 s | Change it to `3`, click **Start plan**. | "After the correction the same button works: plan started, 3.00 hours a day." |
 
@@ -92,7 +92,7 @@ columns = subjects). `schedule.sum().round(2)` gives the totals. `to_csv` writes
 
 **16. Where is Matplotlib used, and what does the chart show?**
 `charts.plot_plan()` draws a stacked bar per day. X axis is Date, Y axis is Study hours. The subject
-with the nearest exam is indigo (the accent colour) at the bottom. A dashed line marks each exam, after which that subject
+with the nearest exam is highlighted in amber (the accent colour) at the bottom. A dashed line marks each exam, after which that subject
 disappears from the bars.
 
 **17. What are your validation rules?**

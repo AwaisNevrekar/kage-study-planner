@@ -342,8 +342,10 @@ def add_front_end_section(doc) -> None:
     """Section 2: user tasks, the wireframe and the list of controls."""
     doc.add_heading("2. Front end and features", level=1)
     doc.add_paragraph(
-        "The screen has two tabs. Planner opens first and holds every control. How it works "
-        "has text only. In the Planner tab the inputs are on the left and the plan is on the "
+        "The screen has three tabs. Home opens first: a short landing page that says what the "
+        "app does, shows a plan made by the real code and links to the planner. Planner holds "
+        "every control. How it works has text only. Home and How it works add no text boxes, "
+        "buttons or outputs. In the Planner tab the inputs are on the left and the plan is on the "
         "right. On a phone the inputs come first and the plan is below them.")
     doc.add_heading("2.1 User tasks", level=2)
     add_table(doc, TASKS_HEADER, TASKS_ROWS, [1.4, 2.1, 0.9, 2.1])
@@ -696,7 +698,7 @@ def report_interface(doc, example: dict) -> None:
     doc.add_heading("4.2 What the chart tells the user", level=2)
     doc.add_paragraph(
         "Each bar is one day and its height is the hours available that day. The coloured "
-        "sections show where the time goes: the subject with the nearest exam is indigo (the accent colour) and sits "
+        "sections show where the time goes: the subject with the nearest exam is highlighted in amber (the one accent colour) and sits "
         "at the bottom. A dashed line marks each exam; after it that subject’s section "
         "disappears, so the user can see when each subject stops and the others take over.")
     add_picture(doc, crop_image(SHOTS / "05_mobile.png", REPORT / "mobile_top.png", 2700), 2.2,
@@ -774,11 +776,11 @@ def build_report() -> Path:
 # ------------------------------------------------------------------ slides
 
 SLIDES = ROOT / "docs" / "slides"
-SLIDE_INK = "10131C"
-SLIDE_INK_2 = "474D61"
-SLIDE_PAPER = "F4F6FB"
-SLIDE_PAPER_2 = "ECEFFA"
-SLIDE_ACCENT = "3D35C9"
+SLIDE_INK = "15171A"
+SLIDE_INK_2 = "4D5158"
+SLIDE_PAPER = "FBFBF8"
+SLIDE_PAPER_2 = "F0F0EA"
+SLIDE_ACCENT = "F5B82E"
 
 
 def slide_text(slide, left, top, width, height, lines, size=20, colour=SLIDE_INK, font="Calibri"):

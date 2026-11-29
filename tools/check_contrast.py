@@ -19,23 +19,16 @@ GRAPHIC = 3.0
 # (foreground token, background token, minimum, what it is)
 PAIRS = [
     ("ink", "bg", TEXT, "body text on the page"),
-    ("ink", "surface", TEXT, "body text on a card"),
     ("ink-2", "bg", TEXT, "quiet text on the page"),
-    ("ink-2", "surface", TEXT, "quiet text on a card"),
+    ("ink", "surface-2", TEXT, "text on a soft panel"),
     ("ink-2", "surface-2", TEXT, "quiet text on a soft panel"),
-    ("ink", "accent-soft", TEXT, "summary text on its panel"),
-    ("ink-2", "accent-soft", TEXT, "quiet summary text on its panel"),
+    ("accent-ink", "accent", TEXT, "text on the highlighter (button, tab, total)"),
     ("ink", "danger-bg", TEXT, "error text on its panel"),
-    ("accent-ink", "accent", TEXT, "button and selected tab text"),
-    ("accent", "surface", GRAPHIC, "focus ring and links on a card"),
-    ("accent", "bg", GRAPHIC, "focus ring on the page"),
-    ("line-strong", "surface", GRAPHIC, "input border on a card"),
-    ("line-strong", "bg", GRAPHIC, "control border on the page"),
-    ("danger-line", "surface", GRAPHIC, "error border on a card"),
+    ("ink", "bg", GRAPHIC, "focus ring and button outline on the page"),
+    ("line-strong", "bg", GRAPHIC, "input border on the page"),
+    ("danger-line", "bg", GRAPHIC, "error border on the page"),
+    ("danger-line", "danger-bg", GRAPHIC, "error border on its panel"),
 ]
-
-# The wash colours, at their opacity cap, over the page: text must still pass on them.
-WASH_TOKENS = ["wash-1", "wash-2", "wash-3"]
 
 
 def read_tokens(block_start: str) -> dict:
@@ -76,13 +69,6 @@ def ratio(first: tuple, second: tuple) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-def blend(top: tuple, bottom: tuple, alpha: float) -> tuple:
-    """Return the colour you see when 'top' is drawn over 'bottom' at the given opacity."""
-    mixed = []
-    for top_value, bottom_value in zip(top, bottom):
-        mixed.append(round(top_value * alpha + bottom_value * (1 - alpha)))
-    return tuple(mixed)
-
 
 def check_mode(mode: str, tokens: dict) -> list:
     """Measure every pair for one mode. Returns rows: (mode, what, fg, bg, ratio, minimum)."""
@@ -90,14 +76,6 @@ def check_mode(mode: str, tokens: dict) -> list:
     for foreground, background, minimum, what in PAIRS:
         measured = ratio(to_rgb(tokens[foreground]), to_rgb(tokens[background]))
         rows.append((mode, what, foreground, background, measured, minimum))
-    alpha = int(tokens["wash-alpha"].rstrip("%")) / 100
-    page = to_rgb(tokens["bg"])
-    for wash in WASH_TOKENS:
-        under = blend(to_rgb(tokens[wash]), page, alpha)
-        for text_token in ("ink", "ink-2"):
-            measured = ratio(to_rgb(tokens[text_token]), under)
-            what = f"{text_token} text over {wash}"
-            rows.append((mode, what, text_token, wash, measured, TEXT))
     return rows
 
 

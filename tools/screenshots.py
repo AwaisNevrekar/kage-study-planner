@@ -3,7 +3,7 @@
 Usage (from the project root):
     python tools/screenshots.py
 
-Writes docs/phase3/screenshots/01_result.png ... 07_desktop_1440.png and stops with an
+Writes docs/phase3/screenshots/01_result.png ... 12_not_found.png and stops with an
 error if the page does not show the expected totals, messages or layout.
 """
 
@@ -27,9 +27,15 @@ def open_page(browser, url: str, width: int, height: int):
     """Open the app in a new browser page of the given size and wait until it is ready."""
     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
     page.goto(url)
-    page.get_by_role("button", name="Start plan").wait_for()
+    enter_planner(page)
     page.evaluate("document.fonts.ready")
     return page
+
+
+def enter_planner(page) -> None:
+    """The app opens on the Home tab. Follow its main link to reach the planner."""
+    page.get_by_role("link", name="Plan my exams").first.click()
+    page.get_by_role("button", name="Start plan").wait_for()
 
 
 def save(page, name: str) -> None:
@@ -128,11 +134,36 @@ def shoot_tab_and_dark(browser, url: str) -> None:
     context = browser.new_context(viewport=DESKTOP, device_scale_factor=2, color_scheme="dark")
     page = context.new_page()
     page.goto(url)
-    page.get_by_role("button", name="Start plan").wait_for()
+    enter_planner(page)
     run_worked_example(page)
     check_no_sideways_scroll(page, "dark mode")
     save(page, "09_dark.png")
     context.close()
+
+
+def shoot_landing(browser, url: str) -> None:
+    """10_landing.png, 11_landing_mobile.png and 12_not_found.png.
+
+    The landing page must show the totals of the worked example, made by the real code.
+    """
+    for width, height, name in ((1280, 900, "10_landing.png"), (390, 844, "11_landing_mobile.png")):
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+        page.goto(url)
+        expect(page.get_by_role("heading", name="Know what to study today.")).to_be_visible()
+        for text in ("Maths 11.67 h", "Physics 28.33 h", "Total 40.00 h"):
+            expect(page.locator(".strip-key")).to_contain_text(text)
+        check_no_sideways_scroll(page, f"landing at {width} px")
+        save(page, name)
+        page.close()
+    page = browser.new_page(viewport=DESKTOP, device_scale_factor=2)
+    response = page.goto(url + "no-such-page")
+    if response.status != 404:
+        raise AssertionError(f"Expected status 404, got {response.status}")
+    expect(page.get_by_role("heading", name="This page is not part of the plan.")).to_be_visible()
+    save(page, "12_not_found.png")
+    page.get_by_role("link", name="Back to Kage").click()
+    expect(page.get_by_role("heading", name="Know what to study today.")).to_be_visible()
+    page.close()
 
 
 def main() -> None:
@@ -148,6 +179,7 @@ def main() -> None:
         shoot_width(browser, url, 768, 1024, "06_tablet_768.png")
         shoot_width(browser, url, 1440, 900, "07_desktop_1440.png")
         shoot_tab_and_dark(browser, url)
+        shoot_landing(browser, url)
         browser.close()
     demo.close()
 

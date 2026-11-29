@@ -9,15 +9,15 @@ import pandas as pd
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 
-# The chart is an image, so it keeps the light card colours in both modes (see static/app.css).
-BG = "#ffffff"
-INK = "#10131c"
-INK_2 = "#474d61"
-LINE = "#dde2ef"
-ACCENT = "#3d35c9"
-# After the accent (nearest exam), other subjects cycle through these calm colours.
-# Each is at least 3:1 against the white background.
-SUBJECT_COLOURS = ["#2b8a99", "#c9663a", "#7c74e0", "#5b6786"]
+# The chart is an image, so it keeps the light paper colours in both modes (see static/app.css).
+BG = "#fbfbf8"
+INK = "#15171a"
+INK_2 = "#4d5158"
+LINE = "#e1e1da"
+# The one accent: the highlighter. Only the subject with the nearest exam gets it.
+ACCENT = "#f5b82e"
+# Every other subject is a tint of ink, told apart by its pattern.
+SUBJECT_COLOURS = ["#15171a", "#4d5158", "#8b8e94", "#bfc1c5"]
 # A different pattern per subject, so the chart still reads without colour.
 HATCHES = ["", "//", "..", "xx", "\\\\", "++", "oo", "--", "||", "**", "OO", "/."]
 # Above this many days the bars are too thin for gaps between them.
@@ -66,6 +66,9 @@ def draw_bars(axes, schedule: pd.DataFrame, ordered: list) -> None:
                           edgecolor=BG, linewidth=0, label=subject["name"],
                           hatch=HATCHES[number % len(HATCHES)])
         bottom = bottom + hours
+        if number == 0:
+            # The highlighter is pale on paper, so its top edge gets a thin ink line.
+            axes.step(edges, bottom, where="post", color=INK, linewidth=1)
     if day_count <= MAX_DAYS_WITH_GAPS:
         # Thin background-coloured lines between the days make each day read as its own bar.
         axes.vlines(edges, 0, bottom.max(), color=BG, linewidth=4)

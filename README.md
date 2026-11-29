@@ -48,7 +48,8 @@ python run_app.py
 
 The planner opens at http://127.0.0.1:7860.
 
-The page opens on the **Planner** tab. The **How it works** tab explains the rules and repeats the
+The page opens on the **Home** tab, a short landing page. Click **Plan my exams** (or the **Planner**
+tab) to reach the planner. The **How it works** tab explains the rules and repeats the
 sample inputs below.
 
 ## Sample inputs

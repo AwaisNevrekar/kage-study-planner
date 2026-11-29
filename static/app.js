@@ -1,7 +1,7 @@
 () => {
-  // Kage Study Planner: theme toggle, pointer movement and number count-up.
+  // Kage Study Planner: theme toggle, landing-page links and number count-up.
   // Gradio runs this once when the page loads. Nothing here is needed to use the planner:
-  // if it fails, the app still works with the plain page.
+  // if it fails, the tabs and buttons still work.
   if (window.__kageReady) { return; }
   window.__kageReady = true;
 
@@ -9,7 +9,6 @@
   const THEME_KEY = "kage-theme";
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   // ------------------------------------------------------------ theme
   // The system setting is the default. The toggle overrides it and the choice is remembered.
@@ -38,44 +37,36 @@
     if (!savedTheme()) { setTheme(systemDark.matches ? "dark" : "light"); }
   });
 
+  // ------------------------------------------------------- landing links
+  // A link with data-go-tab="Planner" opens the tab of that name.
+  function openTab(name) {
+    const tabs = document.querySelectorAll('button[role="tab"]');
+    for (const tab of tabs) {
+      if (tab.textContent.trim() === name) {
+        tab.click();
+        window.scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"});
+        return true;
+      }
+    }
+    return false;
+  }
+
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".theme-toggle")) { return; }
-    const next = body.classList.contains("dark") ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch (error) { /* private mode: not saved */ }
+    const link = event.target.closest("[data-go-tab]");
+    if (link && openTab(link.getAttribute("data-go-tab"))) {
+      event.preventDefault();
+      return;
+    }
+    if (event.target.closest(".theme-toggle")) {
+      const next = body.classList.contains("dark") ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (error) { /* private mode: not saved */ }
+    }
   });
 
-  // ------------------------------------------- pointer movement (desktop only)
-  // The wash and the headline shift a few pixels with the pointer. The summary card tilts a little.
-  const movement = finePointer.matches && !calm.matches;
-  let frame = 0;
-
-  function onPointerMove(event) {
-    if (frame) { return; }
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      body.style.setProperty("--px", (event.clientX / window.innerWidth - 0.5).toFixed(3));
-      body.style.setProperty("--py", (event.clientY / window.innerHeight - 0.5).toFixed(3));
-      tiltSummary(event);
-    });
-  }
-
-  function tiltSummary(event) {
-    const card = document.getElementById("summary");
-    if (!card) { return; }
-    const box = card.getBoundingClientRect();
-    const inside = event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom;
-    const x = inside ? (event.clientX - box.left) / box.width - 0.5 : 0;
-    const y = inside ? (event.clientY - box.top) / box.height - 0.5 : 0;
-    card.style.setProperty("--ry", (x * 4).toFixed(2) + "deg");
-    card.style.setProperty("--rx", (-y * 4).toFixed(2) + "deg");
-  }
-
-  if (movement) { window.addEventListener("pointermove", onPointerMove, {passive: true}); }
-
   // -------------------------------------------------------- number count-up
-  // Hours in the summary (such as "11.67 h") count up from zero when a new plan appears.
+  // Hours in the summary (such as "11.67 h") count up from zero when a new plan appears,
+  // to show that the plan was just calculated.
   const HOURS = /(\d+\.\d{2})( h)/;
   const DURATION = 700;
 

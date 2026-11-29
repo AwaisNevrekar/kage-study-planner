@@ -11,7 +11,7 @@ from pathlib import Path
 import gradio as gr
 import pandas as pd
 
-from planner import charts, formatting, theme, validation
+from planner import charts, formatting, landing, theme, validation
 from planner.models import SmartStudyPlan
 from planner.validation import PlanInputError
 
@@ -39,11 +39,9 @@ HEADER_HTML = """
       </svg>
     </button>
   </div>
-  <h1>Plan your exams, calmly.</h1>
-  <p class="lede">Tell us your study hours and exam dates. We'll share the time out fairly,
-  and give the next exam a little more.</p>
 </header>
 """
+PLANNER_TITLE_HTML = '<h1 class="page-title">Plan your exams</h1>'
 HOW_IT_WORKS = """
 ## How your time is shared
 
@@ -314,19 +312,24 @@ def connect_buttons(parts: dict) -> None:
 
 
 def build_demo() -> gr.Blocks:
-    """Build the whole screen: inputs on the left, the plan on the right."""
+    """Build the whole screen: the Home, Planner and How it works tabs."""
     with gr.Blocks(title=APP_TITLE) as demo:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
         gr.HTML(HEADER_HTML)
-        # The planner is the first tab, so it is what the user sees when the page opens.
-        with gr.Tab("Planner"), gr.Row(equal_height=False, elem_id="layout"):
-            with gr.Column(scale=5, min_width=320, elem_id="inputs"):
-                add_time_inputs(parts)
-                add_exam_inputs(parts)
-                add_status_and_subjects(parts)
-            with gr.Column(scale=7, min_width=320, elem_id="plan"):
-                add_plan_outputs(parts)
+        # Home is the landing page. Its links open the Planner tab (see static/app.js).
+        with gr.Tab("Home"):
+            gr.HTML(landing.landing_html())
+        with gr.Tab("Planner"):
+            gr.HTML(PLANNER_TITLE_HTML)
+            # Inputs on the left, the plan on the right; they stack on a phone.
+            with gr.Row(equal_height=False, elem_id="layout"):
+                with gr.Column(scale=5, min_width=320, elem_id="inputs"):
+                    add_time_inputs(parts)
+                    add_exam_inputs(parts)
+                    add_status_and_subjects(parts)
+                with gr.Column(scale=7, min_width=320, elem_id="plan"):
+                    add_plan_outputs(parts)
         with gr.Tab("How it works"):
             gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)
@@ -346,4 +349,6 @@ def launch_options() -> dict:
         "allowed_paths": [str(theme.STATIC)],
         # An empty list hides Gradio's own footer links, which the user does not need.
         "footer_links": [],
+        # An address that does not exist gets the app's own page-not-found page.
+        "app_kwargs": {"exception_handlers": {404: landing.not_found}},
     }

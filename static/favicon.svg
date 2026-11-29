@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#3d35c9"/>
+  <rect width="64" height="64" rx="10" fill="#f5b82e"/>
   <text x="32" y="33" font-size="44" text-anchor="middle" dominant-baseline="central"
-        font-family="Yu Gothic, Meiryo, MS Gothic, Noto Sans JP, sans-serif" fill="#ffffff">&#24433;</text>
+        font-family="Yu Gothic, Meiryo, MS Gothic, Noto Sans JP, sans-serif" fill="#15171a">&#24433;</text>
 </svg>
