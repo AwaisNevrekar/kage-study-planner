@@ -120,7 +120,7 @@ PRODUCT.md, DESIGN.md      the design brief and the design system
 ## Tests
 
 ```bash
-pytest -q                          # 125 tests
+pytest -q                          # 128 tests
 python tools/make_test_log.py      # writes docs/phase2/test_log.md and test_log.csv (T1 to T18)
 python tools/check_contrast.py     # measures every colour pair in light and dark
 python tools/screenshots.py        # runs the app in a browser and saves the screenshots

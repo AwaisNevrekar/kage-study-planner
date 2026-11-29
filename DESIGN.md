@@ -1,14 +1,16 @@
 # Kage Study Planner: design system
 
-The idea: **a printed exam timetable and one highlighter.** The page is paper and ink. The only
-colour is the highlighter, and it marks what matters now: the next exam, the action to take, the
-total. Everything else is space, type and thin rules.
+The idea: **a printed exam timetable and one highlighter.** The page is paper and ink. The
+highlighter marks what matters now: the next exam, the action to take, the total. Everything else
+is space, type and thin rules. The home page adds one more colour, a deep green, for its two
+large panels, so the first screen has weight and the amber stands out against it.
 
 All values are CSS variables in `static/app.css`. Nothing in the styles uses a raw value.
 
 ## Colour
 
-One accent. It is a fill, never a text or line colour, so its text is always ink.
+One accent (amber). It is a fill, never a text or line colour, so its text is always ink.
+One second colour (deep green), used only for the hero and closing panels of the home page.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -20,6 +22,8 @@ One accent. It is a fill, never a text or line colour, so its text is always ink
 | `--line-strong` | `#73767d` | `#7c8089` | input borders |
 | `--accent` | `#f5b82e` | `#f5b82e` | primary action, selected tab, next exam, highlighted total |
 | `--accent-ink` | `#15171a` | `#15171a` | text on the accent |
+| `--green` | `#0f3d2e` | `#0f3d2e` | home page panels only |
+| `--green-ink` / `--green-ink-2` | `#f6f4ea` / `#bcd0c6` | same | text and quiet text on the green panels |
 | `--danger-bg` | `#fdeceb` | `#3a1a1c` | error status background |
 | `--danger-line` | `#b3261e` | `#ff8a80` | error status border (with an icon and words) |
 
@@ -45,10 +49,17 @@ forms and tables are left-aligned because that is how they are read.
 
 - One spacing scale: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 24, `--s6` 32, `--s7` 48,
   `--s8` 72, `--s9` 120. Tight inside a group, wide between groups.
-- One corner radius: `--r` 10px. Round things (radio dots, the toggle) are circles.
+- Corners: `--r` 10px for controls, `--r-lg` 28px for the home page panels, and a pill
+  (`--r-pill`) for the top bar, the tabs and the home page's main links. Round things (radio
+  dots, the toggle) are circles.
 - No cards and no shadows. Areas are separated by space and a hairline.
-- Glass is used once: the tab bar stays at the top of the screen and the page shows through it,
-  blurred, as it scrolls underneath (`--glass`, `--glass-blur`). Nothing else is translucent.
+- Glass is used once: the top bar. It is one rounded bar that floats at the top of the screen
+  with the name, the tabs and the theme switch in it, and the page shows through it, blurred,
+  as it scrolls underneath (`--glass`, `--glass-blur`, a soft `--glass-shadow`). Nothing else is
+  translucent and nothing else has a shadow. On a phone the name and the switch sit in their own
+  row above, so the bar has room for the tabs.
+- A token built from other tokens (`--glass`, `--glass-line`) must be written again inside
+  `.dark`, or it keeps the light value.
 
 ## Icons
 
@@ -68,13 +79,19 @@ photo on the home page is uncovered with a clip-path transition.
 | Moment | What it shows |
 |---|---|
 | A button dips while pressed, then a ring spreads from it | The click registered |
+| The dots behind the hero grow and turn amber around the pointer, then settle | The page answers you; the highlighter follows your hand |
+| When the page opens, the highlighter is drawn across the word "today" | What the product is about |
+| Scroll-linked (where the browser can): the hero draws back and dims as it leaves, the closing panel grows as it arrives, a thin amber line along the top bar shows how far down you are | Where you are in the page |
 | Scrolling down the home page, each section arrives its own way: the day strip fills in, the photo is uncovered left to right, the three rules follow one after another, the last line rises | Where you are in the page, and that the plan is built day by day |
 | The day strip on the landing page fills in, day by day | Hours being shared out across the days |
 | Summary hours count up when a plan is built | The plan was just calculated |
 | Results rise in one after another | Reading order: summary, chart, schedule, download |
 
-With reduced motion, all of these become a plain fade or nothing. With no script, the home page
-is simply visible: the hidden starting states are only switched on by `static/app.js`.
+With reduced motion, all of these become a plain fade or nothing, and the dots are still. On a
+touch screen the dots are still too. With no script, the home page is simply visible: the hidden
+starting states and the scroll-linked effects are only switched on by `static/app.js` (classes
+`reveal-on` and `scroll-linked` on the landing element). Gradio drops rules inside a nested
+`@supports` block, so do not use one.
 
 ## Month grid
 

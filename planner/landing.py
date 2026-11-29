@@ -19,7 +19,8 @@ EXAMPLE_SUBJECTS = [("Maths", "2026-12-05", 4), ("Physics", "2026-12-11", 2)]
 
 HERO_HTML = """
 <section class="hero">
-  <h1>Know what to study today.</h1>
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  <h1>Know what to study <span class="mark">today.</span></h1>
   <p class="lede">Tell Kage your exam dates and how many hours you have. It shares the time out
   day by day, and gives the next exam a little more.</p>
   <p class="hero-actions">

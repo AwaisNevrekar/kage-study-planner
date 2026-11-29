@@ -335,7 +335,8 @@ def build_demo() -> gr.Blocks:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
         pages.add_saved_state(parts)
-        gr.HTML(HEADER_HTML)
+        # The name and the theme switch are laid over the tab bar by the stylesheet.
+        gr.HTML(HEADER_HTML, elem_id="topbar-block")
         # Home is the landing page. Its links open the Planner tab (see static/app.js).
         with gr.Tab("Home"):
             gr.HTML(landing.landing_html())

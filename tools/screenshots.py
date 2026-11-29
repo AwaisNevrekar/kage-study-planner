@@ -39,7 +39,12 @@ def enter_planner(page) -> None:
 
 
 def save(page, name: str) -> None:
-    """Save a full-page screenshot after animations have finished."""
+    """Save a full-page screenshot after animations have finished.
+
+    The page is scrolled to the top first, because the top bar stays where the screen is
+    and would otherwise be drawn in the middle of the picture.
+    """
+    page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(600)
     page.screenshot(path=str(SHOTS / name), full_page=True)
     print("Saved", name)
@@ -162,7 +167,8 @@ def shoot_landing(browser, url: str) -> None:
         for section in page.locator(".landing section").all():
             section.scroll_into_view_if_needed()
             page.wait_for_timeout(900)
-        page.evaluate("window.scrollTo(0, 0)")
+        # A full-page picture has no scroll position, so the scroll-linked effects are held still.
+        page.add_style_tag(content=".landing .hero, .landing .closing { animation: none !important; }")
         save(page, name)
         page.close()
     page = browser.new_page(viewport=DESKTOP, device_scale_factor=2)

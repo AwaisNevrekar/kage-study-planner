@@ -38,6 +38,13 @@ def test_landing_links_open_the_planner_and_add_no_gradio_controls():
     assert "<input" not in page
 
 
+def test_hero_has_the_interactive_background_and_the_highlighted_word():
+    page = landing.landing_html()
+    # The canvas is decoration, so screen readers skip it.
+    assert '<canvas class="hero-canvas" aria-hidden="true"></canvas>' in page
+    assert 'Know what to study <span class="mark">today.</span>' in page
+
+
 def test_landing_uses_drawn_icons_not_emoji():
     page = landing.landing_html()
     assert page.count('<svg class="icon"') >= 4

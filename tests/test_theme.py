@@ -35,6 +35,25 @@ def test_motion_only_uses_transform_and_opacity():
         assert set(properties) <= {"opacity", "transform"}
 
 
+def test_glass_is_mixed_again_for_dark_mode():
+    # A token built from other tokens is worked out where it is written. If the glass were
+    # only defined once, the top bar would stay light in dark mode and hide the tab names.
+    css = theme.load_css()
+    dark_block = css[css.index(".dark {"):]
+    dark_block = dark_block[:dark_block.index("\n}")]
+    assert "--glass:" in dark_block
+    assert "--glass-line:" in dark_block
+
+
+def test_scroll_linked_styles_are_not_inside_a_supports_block():
+    # Gradio drops rules inside a nested @supports block, so these are switched on with a
+    # class that static/app.js adds only where the browser can run them.
+    css = theme.load_css()
+    assert "@supports" not in css
+    assert ".landing.scroll-linked .hero" in css
+    assert 'CSS.supports("animation-timeline: view()")' in theme.load_js()
+
+
 def test_launch_options_include_script_and_font_folder():
     options = app.launch_options()
     assert options["js"] == theme.load_js()

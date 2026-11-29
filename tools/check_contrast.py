@@ -28,6 +28,9 @@ PAIRS = [
     ("line-strong", "bg", GRAPHIC, "input border on the page"),
     ("danger-line", "bg", GRAPHIC, "error border on the page"),
     ("danger-line", "danger-bg", GRAPHIC, "error border on its panel"),
+    ("green-ink", "green", TEXT, "text on the green home page panels"),
+    ("green-ink-2", "green", TEXT, "quiet text on the green panels"),
+    ("accent", "green", GRAPHIC, "highlighter on the green panels"),
 ]
 
 
@@ -70,12 +73,33 @@ def ratio(first: tuple, second: tuple) -> float:
 
 
 
+def blend(top: tuple, bottom: tuple, alpha: float) -> tuple:
+    """Return the colour you see when 'top' is drawn over 'bottom' at the given opacity."""
+    mixed = []
+    for top_value, bottom_value in zip(top, bottom):
+        mixed.append(round(top_value * alpha + bottom_value * (1 - alpha)))
+    return tuple(mixed)
+
+
+def glass_row(mode: str, tokens: dict) -> tuple:
+    """Measure the tab names on the glass top bar when the green panel is right behind it.
+
+    The bar is the page colour at part opacity, so over green it is at its darkest (light
+    mode) or its least even. The tab names must still pass there.
+    """
+    alpha = int(tokens["glass-alpha"].rstrip("%")) / 100
+    behind = blend(to_rgb(tokens["bg"]), to_rgb(tokens["green"]), alpha)
+    measured = ratio(to_rgb(tokens["ink"]), behind)
+    return (mode, "tab names on the glass bar over green", "ink", "glass", measured, TEXT)
+
+
 def check_mode(mode: str, tokens: dict) -> list:
     """Measure every pair for one mode. Returns rows: (mode, what, fg, bg, ratio, minimum)."""
     rows = []
     for foreground, background, minimum, what in PAIRS:
         measured = ratio(to_rgb(tokens[foreground]), to_rgb(tokens[background]))
         rows.append((mode, what, foreground, background, measured, minimum))
+    rows.append(glass_row(mode, tokens))
     return rows
 
 
