@@ -19,7 +19,7 @@ from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "notebooks" / "Kage_Study_Planner.ipynb"
 MODULES = ["__init__", "validation", "models", "formatting", "charts", "theme", "feedback",
-           "sessions", "calendar_file", "landing", "app"]
+           "sessions", "calendar_file", "tracker", "monthview", "pages", "landing", "app"]
 MODULE_NOTES = {
     "__init__": "Marks the `planner` folder as a Python package.",
     "validation": "Every input check and error message. `float()` is inside `try/except`.",

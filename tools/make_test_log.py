@@ -18,7 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from planner import app, formatting, sessions, validation
+from planner import app, formatting, sessions, tracker, validation
 from planner.models import SmartStudyPlan, equal_split_totals
 from planner.validation import PlanInputError
 
@@ -255,6 +255,18 @@ def case_t16() -> tuple:
     return actual, passed
 
 
+def case_t17() -> tuple:
+    """T17: a reminder needs a date, and its time must be HH:MM."""
+    no_date = attempt(tracker.add_reminder, [], "Submit lab report", "", "")
+    bad_time = attempt(tracker.add_reminder, [], "Submit lab report", "2026-12-10", "4pm")
+    good = attempt(tracker.add_reminder, [], "Submit lab report", "2026-12-10", "16:00")
+    actual = (f"No date → {describe(*no_date)}; time 4pm → {describe(*bad_time)}; "
+              f"2026-12-10 16:00 → accepted ({len(good[1])} saved)")
+    passed = (no_date[1] == "Enter the date of the reminder, for example 2026-12-10."
+              and bad_time[1] == "Use the time format HH:MM, for example 16:00." and good[0])
+    return actual, passed
+
+
 CASES = [
     ("T1", "Normal", "Start 2026-12-01, 4 h/day. Maths: difficulty 4, exam 2026-12-05. "
      "Physics: difficulty 2, exam 2026-12-11.",
@@ -290,6 +302,8 @@ CASES = [
      "Accepted (ends 23:59) / rejected (past midnight)", case_t15),
     ("T16", "Invalid + retry", "Start time 4pm → Build my plan; then 16:00 → Build my plan",
      "First: time format error, plan unchanged, no chart. Then: plan ready", case_t16),
+    ("T17", "Invalid", "Reminder with no date; reminder with time 4pm; then a valid one",
+     "Date error / time format error / accepted", case_t17),
 ]
 
 

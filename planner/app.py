@@ -11,7 +11,7 @@ from pathlib import Path
 import gradio as gr
 import pandas as pd
 
-from planner import calendar_file, charts, formatting, landing, sessions, theme, validation
+from planner import calendar_file, charts, formatting, landing, pages, sessions, theme, validation
 from planner.feedback import status_error, status_ok, unchanged
 from planner.models import SmartStudyPlan, equal_split_totals
 from planner.validation import PlanInputError
@@ -330,10 +330,11 @@ def connect_buttons(parts: dict) -> None:
 
 
 def build_demo() -> gr.Blocks:
-    """Build the whole screen: Home, Planner and How it works."""
+    """Build the whole screen: Home, Planner, Calendar and How it works."""
     with gr.Blocks(title=APP_TITLE) as demo:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
+        pages.add_saved_state(parts)
         gr.HTML(HEADER_HTML)
         # Home is the landing page. Its links open the Planner tab (see static/app.js).
         with gr.Tab("Home"):
@@ -348,9 +349,12 @@ def build_demo() -> gr.Blocks:
                     add_status_and_subjects(parts)
                 with gr.Column(scale=7, min_width=320, elem_id="plan"):
                     add_plan_outputs(parts)
+        with gr.Tab("Calendar") as calendar_tab:
+            pages.add_calendar_tab(parts)
         with gr.Tab("How it works"):
             gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)
+        pages.connect(parts, demo, calendar_tab)
     return demo
 
 

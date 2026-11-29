@@ -1,8 +1,8 @@
 # Kage Study Planner
 
-> **Branch `feature/study-methods`.** This branch adds study methods to the planner: a start
-> time, a choice of Pomodoro, Long focus or No breaks, a timetable by the clock for day one, a
-> calendar file for the phone, and a line comparing the plan with an equal split. The report,
+> **Branch `feature/reminder-calendar`.** This branch builds on `feature/study-methods` and adds
+> the Calendar tab: reminders with a date and an optional time, kept in the browser, a month
+> grid that also shows the exams from the plan, and a calendar file of the reminders. The report,
 > slides, requirements sheet, screenshots and notebook here are from the stage before; they are
 > brought up to date on `main`.
 

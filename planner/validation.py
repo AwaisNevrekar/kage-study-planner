@@ -13,6 +13,8 @@ MAX_SUBJECTS = 12
 MAX_DAYS_AHEAD = 365
 DATE_FORMAT = "%Y-%m-%d"
 TIME_FORMAT = "%H:%M"
+MAX_TITLE_LENGTH = 60
+MAX_ITEMS = 100
 
 
 class PlanInputError(ValueError):
@@ -152,7 +154,7 @@ def require_subjects(subjects: list) -> None:
         raise PlanInputError("Add at least one subject before building your plan.")
 
 
-# ----------------------------------------------------------------- study times
+# ---------------------------------------------------- study times and reminders
 
 
 def parse_clock_time(text: str, when_blank: str) -> time:
@@ -177,3 +179,31 @@ def check_method(method: str, known_methods: list) -> str:
     return method
 
 
+def clean_title(text: str, what: str, example: str) -> str:
+    """Check the short text that names an activity or a reminder.
+
+    Inputs: the text typed, what it is ('what you did'), and an example.
+    Returns: the text with outer spaces removed.
+    """
+    cleaned = str(text or "").strip()
+    if cleaned == "":
+        raise PlanInputError(f"Type {what}, for example {example}.")
+    if len(cleaned) > MAX_TITLE_LENGTH:
+        raise PlanInputError("Keep it under 60 characters.")
+    return cleaned
+
+
+def parse_reminder_date(text: str) -> date:
+    """Read the date of a reminder. It cannot be blank: a reminder needs a day."""
+    if str(text or "").strip() == "":
+        raise PlanInputError("Enter the date of the reminder, for example 2026-12-10.")
+    return parse_date(text, "2026-12-10")
+
+
+def check_item_limit(item_count: int, what: str) -> None:
+    """Stop a new activity or reminder being saved when the list is full.
+
+    Inputs: how many are saved now, and the plural word for them ('activities').
+    """
+    if item_count >= MAX_ITEMS:
+        raise PlanInputError(f"You can keep up to 100 {what}. Remove one to add another.")
