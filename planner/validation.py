@@ -14,6 +14,7 @@ MAX_DAYS_AHEAD = 365
 DATE_FORMAT = "%Y-%m-%d"
 TIME_FORMAT = "%H:%M"
 MAX_TITLE_LENGTH = 60
+MAX_NOTE_LENGTH = 200
 MAX_ITEMS = 100
 
 
@@ -154,7 +155,7 @@ def require_subjects(subjects: list) -> None:
         raise PlanInputError("Add at least one subject before building your plan.")
 
 
-# ---------------------------------------------------- study times and reminders
+# ------------------------------------------- study times, activities, reminders
 
 
 def parse_clock_time(text: str, when_blank: str) -> time:
@@ -191,6 +192,21 @@ def clean_title(text: str, what: str, example: str) -> str:
     if len(cleaned) > MAX_TITLE_LENGTH:
         raise PlanInputError("Keep it under 60 characters.")
     return cleaned
+
+
+def clean_note(text: str) -> str:
+    """Check the optional note of an activity. A blank note is fine."""
+    cleaned = str(text or "").strip()
+    if len(cleaned) > MAX_NOTE_LENGTH:
+        raise PlanInputError("Keep the note under 200 characters.")
+    return cleaned
+
+
+def parse_activity_date(text: str) -> date:
+    """Read the date of an activity. A blank box means today."""
+    if str(text or "").strip() == "":
+        return date.today()
+    return parse_date(text, "2026-12-01")
 
 
 def parse_reminder_date(text: str) -> date:

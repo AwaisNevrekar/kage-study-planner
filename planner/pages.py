@@ -1,6 +1,6 @@
-"""The Calendar tab: its boxes, buttons and callbacks.
+"""The Activities and Calendar tabs: their boxes, buttons and callbacks.
 
-Reminders are kept in the student's own browser (gr.BrowserState), so
+Activities and reminders are kept in the student's own browser (gr.BrowserState), so
 they are still there after the page is closed, with no account and no server database.
 Each callback is thin: check the state, call planner/tracker.py, format the output.
 """
@@ -20,16 +20,31 @@ SAVED_ITEMS_MESSAGE = "Something went wrong. Your saved items are safe. Please t
 # This word only scrambles the text saved in the browser. It protects nothing and does not
 # need to: the lists never leave the student's own browser.
 STORAGE_SECRET = "kage-study-planner"
+NO_ACTIVITIES_NOTE = (
+    "Nothing saved yet. Add the first thing you did, for example *Chemistry club, 2026-12-01*."
+)
 NO_REMINDERS_NOTE = (
     "No reminders yet. Add one, for example *Submit lab report, 2026-12-10, 16:00*."
 )
+ACTIVITIES_INTRO = (
+    "Clubs, competitions, volunteering, certificates: note each one when it happens, "
+    "so it is there when you need it for an application. It is saved in this browser."
+)
 CALENDAR_INTRO = (
-    "Your exams and reminders, month by month. A web page cannot ring when it "
+    "Your exams, reminders and activities, month by month. A web page cannot ring when it "
     "is closed, so download the calendar file and your phone will remind you."
 )
 
 
 # ------------------------------------------------------------- what is shown
+
+
+def activities_outputs(activities: list) -> tuple:
+    """Return (empty-state note, activities table, Remove list) for the saved activities."""
+    has_items = len(activities) > 0
+    table = gr.update(value=tracker.activities_table(activities), visible=has_items)
+    choices = gr.update(choices=tracker.item_labels(activities), value=None)
+    return (gr.update(visible=not has_items), table, choices)
 
 
 def reminders_outputs(reminders: list) -> tuple:
@@ -43,30 +58,63 @@ def reminders_outputs(reminders: list) -> tuple:
     return (gr.update(visible=not has_items), table, choices, file_path)
 
 
-def show_month(month: list, plan, reminders: list) -> str:
+def show_month(month: list, plan, reminders: list, activities: list) -> str:
     """Draw the month grid.
 
     Inputs: [year, month] from the app's state, the plan (or None), and the saved
-    reminders. Returns: the HTML of the calendar grid.
+    reminders and activities. Returns: the HTML of the calendar grid.
     """
     subjects = []
     if plan is not None:
         subjects = plan.subjects
     year, month_number = month
-    marks = monthview.month_marks(year, month_number, subjects, reminders or [], [])
+    marks = monthview.month_marks(year, month_number, subjects, reminders or [], activities or [])
     return monthview.month_html(year, month_number, marks, date.today())
 
 
 # ------------------------------------------------------------------ callbacks
 
 
-def load_saved(reminders: list) -> tuple:
+def load_saved(activities: list, reminders: list) -> tuple:
     """When the page opens: show what is saved in this browser and start on this month.
 
-    Returns 5 values: the 4 reminder outputs, then [year, month].
+    Returns 8 values: the 3 activity outputs, the 4 reminder outputs, then [year, month].
     """
     today = date.today()
-    return reminders_outputs(reminders or []) + ([today.year, today.month],)
+    return activities_outputs(activities or []) + reminders_outputs(reminders or []) + (
+        [today.year, today.month],)
+
+
+def save_activity(activities: list, title: str, date_text: str, note: str) -> tuple:
+    """Save activity button: check the three boxes and add the activity.
+
+    Returns 8 values: status, activities, note, table, Remove list, then the 3 boxes cleared.
+    On an error only the status changes: the saved list and the typed text are kept.
+    """
+    try:
+        updated = tracker.add_activity(activities or [], title, date_text, note)
+    except PlanInputError as error:
+        return (status_error(str(error)),) + unchanged(7)
+    except Exception:
+        logger.exception("Unexpected error in save_activity")
+        return (status_error(SAVED_ITEMS_MESSAGE),) + unchanged(7)
+    message = f'Saved "{title.strip()}". You have {len(updated)} saved.'
+    return (status_ok(message), updated) + activities_outputs(updated) + ("", "", "")
+
+
+def remove_activity(activities: list, label: str) -> tuple:
+    """Remove activity button: take the chosen activity out of the saved list.
+
+    Returns 5 values: status, activities, note, table, Remove list.
+    """
+    try:
+        updated = tracker.remove_item(activities or [], label)
+    except PlanInputError as error:
+        return (status_error(str(error)),) + unchanged(4)
+    except Exception:
+        logger.exception("Unexpected error in remove_activity")
+        return (status_error(SAVED_ITEMS_MESSAGE),) + unchanged(4)
+    return (status_ok(f"Removed. You have {len(updated)} saved."), updated) + activities_outputs(updated)
 
 
 def save_reminder(reminders: list, title: str, date_text: str, time_text: str) -> tuple:
@@ -115,11 +163,12 @@ def next_month(month: list) -> list:
 
 
 def add_saved_state(parts: dict) -> None:
-    """Create the two values this tab remembers.
+    """Create the three values these tabs remember.
 
-    The reminders live in the browser, so they survive closing the page. The month
+    The two lists live in the browser, so they survive closing the page. The month
     being shown is ordinary state: it starts on today's month each time.
     """
+    parts["activities"] = gr.BrowserState([], storage_key="kage-activities", secret=STORAGE_SECRET)
     parts["reminders"] = gr.BrowserState([], storage_key="kage-reminders", secret=STORAGE_SECRET)
     today = date.today()
     parts["month"] = gr.State([today.year, today.month])
@@ -129,6 +178,30 @@ def status_box(label: str, hint: str) -> gr.Textbox:
     """Return a read-only Status box with its own label, so each tab's box can be told apart."""
     return gr.Textbox(label=label, interactive=False, lines=2, elem_classes=["status"],
                       placeholder=hint)
+
+
+def add_activities_tab(parts: dict) -> None:
+    """The Activities tab: three boxes and a button on the left, the saved list on the right."""
+    gr.HTML('<h1 class="page-title with-lede">What you have done</h1>')
+    gr.Markdown(ACTIVITIES_INTRO, elem_classes=["page-lede"])
+    with gr.Row(equal_height=False, elem_classes=["page-layout"]):
+        with gr.Column(scale=5, min_width=320):
+            parts["activity_title"] = gr.Textbox(label="What you did",
+                                                 placeholder="e.g. Chemistry club")
+            parts["activity_date"] = gr.Textbox(label="Activity date",
+                                                placeholder="YYYY-MM-DD (blank = today)")
+            parts["activity_note"] = gr.Textbox(label="Note (optional)",
+                                                placeholder="e.g. Led the titration demo")
+            parts["activity_button"] = gr.Button("Save activity", variant="primary",
+                                                 icon=theme.icon_path("plus"))
+            parts["activity_status"] = status_box("Activity status",
+                                                  "Messages about your activities appear here.")
+        with gr.Column(scale=7, min_width=320):
+            parts["activities_note"] = gr.Markdown(NO_ACTIVITIES_NOTE, elem_classes=["subjects-note"])
+            parts["activities_table"] = gr.Dataframe(label="Your activities", interactive=False,
+                                                     visible=False, elem_classes=["kage-table"])
+            parts["activity_choice"] = gr.Dropdown(label="Remove an activity", choices=[], value=None)
+            parts["activity_remove"] = gr.Button("Remove activity", variant="secondary")
 
 
 def add_reminder_inputs(parts: dict) -> None:
@@ -170,6 +243,22 @@ def add_calendar_tab(parts: dict) -> None:
 # ------------------------------------------------------------------- wiring
 
 
+def connect_activities(parts: dict, month_inputs: list) -> None:
+    """Connect the two Activities buttons (and the Enter key) to their callbacks."""
+    shown = [parts["activities_note"], parts["activities_table"], parts["activity_choice"]]
+    boxes = [parts["activity_title"], parts["activity_date"], parts["activity_note"]]
+    save = parts["activity_button"]
+    for trigger in (save.click, parts["activity_title"].submit, parts["activity_note"].submit):
+        trigger(
+            save_activity, [parts["activities"]] + boxes,
+            [parts["activity_status"], parts["activities"]] + shown + boxes,
+        ).then(show_month, month_inputs, parts["month_grid"])
+    parts["activity_remove"].click(
+        remove_activity, [parts["activities"], parts["activity_choice"]],
+        [parts["activity_status"], parts["activities"]] + shown,
+    ).then(show_month, month_inputs, parts["month_grid"])
+
+
 def connect_reminders(parts: dict, month_inputs: list) -> None:
     """Connect the two Reminder buttons (and the Enter key) to their callbacks."""
     shown = [parts["reminders_note"], parts["reminders_table"], parts["reminder_choice"],
@@ -188,13 +277,14 @@ def connect_reminders(parts: dict, month_inputs: list) -> None:
 
 
 def connect(parts: dict, demo: gr.Blocks, calendar_tab: gr.Tab) -> None:
-    """Connect everything on the Calendar tab.
+    """Connect everything on the Activities and Calendar tabs.
 
     Inputs: the app's parts, the whole screen (for its page-load event) and the
     Calendar tab (so the grid is redrawn each time the tab is opened).
     """
-    month_inputs = [parts["month"], parts["plan"], parts["reminders"]]
+    month_inputs = [parts["month"], parts["plan"], parts["reminders"], parts["activities"]]
     grid = parts["month_grid"]
+    connect_activities(parts, month_inputs)
     connect_reminders(parts, month_inputs)
     parts["previous_month"].click(previous_month, parts["month"], parts["month"]).then(
         show_month, month_inputs, grid)
@@ -202,7 +292,8 @@ def connect(parts: dict, demo: gr.Blocks, calendar_tab: gr.Tab) -> None:
         show_month, month_inputs, grid)
     # Opening the tab redraws the grid, so exams added in the Planner show up.
     calendar_tab.select(show_month, month_inputs, grid)
-    loaded = [parts["reminders_note"], parts["reminders_table"], parts["reminder_choice"],
+    loaded = [parts["activities_note"], parts["activities_table"], parts["activity_choice"],
+              parts["reminders_note"], parts["reminders_table"], parts["reminder_choice"],
               parts["reminders_file"], parts["month"]]
-    demo.load(load_saved, parts["reminders"], loaded).then(
+    demo.load(load_saved, [parts["activities"], parts["reminders"]], loaded).then(
         show_month, month_inputs, grid)

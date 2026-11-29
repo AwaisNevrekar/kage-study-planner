@@ -1,6 +1,7 @@
-"""Reminders for what is coming.
+"""Activities the student has done and reminders for what is coming.
 
-They are a plain list of dicts, so it can be saved in the student's own browser:
+Both are plain lists of dicts, so they can be saved in the student's own browser:
+    activity: {"title": "Chemistry club", "date": "2026-12-01", "note": "Led the demo"}
     reminder: {"title": "Submit lab report", "date": "2026-12-10", "time": "16:00"}
 A reminder's time may be "" (the whole day).
 
@@ -26,6 +27,19 @@ def date_of(item: dict) -> str:
 def date_and_time_of(reminder: dict) -> str:
     """Return a reminder's date and time as one text, for sorting."""
     return reminder["date"] + " " + reminder["time"]
+
+
+def add_activity(activities: list, title: str, date_text: str, note: str) -> list:
+    """Check a new activity and return a new list that includes it, newest first.
+
+    Inputs: the saved activities and the three boxes as typed (a blank date means today).
+    Raises PlanInputError if a check fails.
+    """
+    validation.check_item_limit(len(activities), "activities")
+    clean = validation.clean_title(title, "what you did", "Chemistry club")
+    day = validation.parse_activity_date(date_text)
+    activity = {"title": clean, "date": day.isoformat(), "note": validation.clean_note(note)}
+    return sorted(activities + [activity], key=date_of, reverse=True)
 
 
 def add_reminder(reminders: list, title: str, date_text: str, time_text: str) -> list:
@@ -74,6 +88,18 @@ def remove_item(items: list, label: str) -> list:
     if not removed:
         raise PlanInputError(NOTHING_CHOSEN_MESSAGE)
     return kept
+
+
+def activities_table(activities: list) -> pd.DataFrame:
+    """Build the table of activities: Date, Activity, Note."""
+    rows = []
+    for activity in activities:
+        rows.append({
+            "Date": formatting.format_date(date.fromisoformat(activity["date"])),
+            "Activity": activity["title"],
+            "Note": activity["note"],
+        })
+    return pd.DataFrame(rows, columns=["Date", "Activity", "Note"])
 
 
 def when_text(day: date, today: date) -> str:

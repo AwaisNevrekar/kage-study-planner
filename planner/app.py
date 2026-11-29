@@ -330,7 +330,7 @@ def connect_buttons(parts: dict) -> None:
 
 
 def build_demo() -> gr.Blocks:
-    """Build the whole screen: Home, Planner, Calendar and How it works."""
+    """Build the whole screen: Home, Planner, Calendar, Activities and How it works."""
     with gr.Blocks(title=APP_TITLE) as demo:
         # gr.State keeps one plan per browser session. It is None until Start plan is clicked.
         parts = {"plan": gr.State(None)}
@@ -351,6 +351,8 @@ def build_demo() -> gr.Blocks:
                     add_plan_outputs(parts)
         with gr.Tab("Calendar") as calendar_tab:
             pages.add_calendar_tab(parts)
+        with gr.Tab("Activities"):
+            pages.add_activities_tab(parts)
         with gr.Tab("How it works"):
             gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)

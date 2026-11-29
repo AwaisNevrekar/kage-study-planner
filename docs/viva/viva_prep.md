@@ -6,7 +6,7 @@ Short answers in simple words. File and function names are given so you can open
 
 | Time | Do | Say |
 |---|---|---|
-| 0 to 10 s | Run `python run_app.py` (or open the Colab link). Click **Plan my exams**. | "This is Kage Study Planner. It splits study time fairly between exams." |
+| 0 to 10 s | Run `python run_app.py` (or open the Colab link). Click **Plan my exams**. Leave the start time blank and the method on Pomodoro. | "This is Kage Study Planner. It splits study time fairly between exams." |
 | 10 to 20 s | Type `4` and `2026-12-01`, click **Start plan**. | "I can study 4 hours a day from 1 December. Status says the plan started." |
 | 20 to 35 s | Add `Maths`, `2026-12-05`, difficulty 4. Add `Physics`, `2026-12-11`, difficulty 2. | "Two subjects. Maths is harder and its exam is first." |
 | 35 to 45 s | Click **Build my plan**. Point at the summary and chart. | "Maths 11.67 hours, Physics 28.33, total 40. That is 10 days times 4 hours. The highlighted bar is the next exam; the dashed lines are exam days." |
@@ -126,3 +126,54 @@ The installed Gradio is version 6, where `theme` and `css` moved from `gr.Blocks
 
 **What does "Days left" in the Subjects table mean?**
 Days from the plan's start date to the exam, which is also the number of study days for that subject.
+
+## Questions about the newer features
+
+**What makes this more than a calculator?**
+The hours change every day as exams pass and others come close, which is slow to do by hand for many
+subjects. The app also goes further than the arithmetic: it turns day one into a timetable by the
+clock, writes a calendar file with alarms, and shows what the rules changed against an equal split.
+
+**How does the Pomodoro timetable work?**
+`sessions.day_sessions()` loops over the subjects of the day (nearest exam first). `study_blocks()`
+splits each subject into 25-minute sessions with a `while` loop: 180 minutes gives seven sessions of
+25 and one of 5. After each session a 5-minute break is added, and the last break of the day is
+removed. Breaks are added on top, so the study time is still the hours in the plan.
+
+**Where are the study methods defined?**
+In one dictionary, `METHODS` in `sessions.py`: Pomodoro is (25, 5), Long focus is (50, 10) and
+No breaks is (0, 0). Adding a method is one new line.
+
+**What happens if the start time is wrong, or the day is too long?**
+`parse_clock_time()` uses `datetime.strptime` inside `try/except ValueError`, so `4pm` gives
+"Use the time format HH:MM, for example 16:00." If the sessions and breaks would end after 23:59,
+`day_sessions()` raises `PlanInputError` with a message that says to start earlier or choose fewer
+hours. In both cases `build_plan()` shows the message and the plan itself is unchanged.
+
+**What is `EqualStudyPlan` for?**
+It is a second subclass of `StudyPlan` whose `weight()` returns 1 for every subject. It is never
+shown. `equal_split_totals()` uses it to work out what an equal split would give, so the Comparison
+output can say "Maths: 3.67 h more". It is the same idea as `SmartStudyPlan`: one loop, a different
+`weight()`.
+
+**What is in the calendar file?**
+Plain text in the iCalendar format, written by `calendar_file.py`. Each study block is an event with
+a start, an end and an alarm 10 minutes before. A phone or computer calendar can open it.
+
+**Where are reminders and activities kept?**
+In the browser, with `gr.BrowserState`. They are plain lists of dictionaries, so they can be saved as
+text. There is no account and no database. They stay after the page is closed, but only in that
+browser.
+
+**Why do `add_activity()` and `add_reminder()` return a new list?**
+So an error can never leave a half-changed list. The checks run first; only then a new list is built
+and returned. If a check fails, the callback returns "no change" and the saved list is as it was.
+
+**Why can the app not send a reminder by itself?**
+A web page only runs while it is open. So the reminders are also written to a calendar file, and the
+phone's calendar rings at the right time.
+
+**How is the month grid made?**
+`calendar.monthcalendar(year, month)` gives a list of weeks, each with seven day numbers (0 for an
+empty square). `month_html()` loops over the weeks and the days and writes a table. Each day lists
+its exams, reminders and activities in words.

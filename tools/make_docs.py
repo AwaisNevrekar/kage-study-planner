@@ -24,10 +24,10 @@ from docx.shared import Inches, Pt, RGBColor
 ROOT = Path(__file__).resolve().parent.parent
 PHASE1 = ROOT / "docs" / "phase1"
 
-INK = RGBColor(0x1C, 0x1B, 0x19)
-INK_2 = RGBColor(0x5F, 0x5B, 0x54)
-ACCENT = RGBColor(0x0F, 0x6B, 0x5C)
-HEADER_FILL = "F2F0EA"
+INK = RGBColor(0x15, 0x17, 0x1A)
+INK_2 = RGBColor(0x4D, 0x51, 0x58)
+ACCENT = RGBColor(0xF5, 0xB8, 0x2E)
+HEADER_FILL = "F0F0EA"
 
 PROJECT_TITLE = "Kage Study Planner"
 COURSE = "DBT7286 Programming and Problem-Solving"
@@ -50,22 +50,60 @@ CONTROLS_ROWS = [
     ["T2", "Start date", "Text box", "2026-12-01 (blank means today)"],
     ["T3", "Subject", "Text box", "Maths"],
     ["T4", "Exam date", "Text box", "2026-12-05"],
+    ["T5", "Time you start studying each day", "Text box", "16:00 (blank means 09:00)"],
     ["R1", "How hard does it feel?", "Radio group, 1 to 5", "4"],
+    ["R2", "How do you like to study?", "Radio group, 3 study methods",
+     "Pomodoro: 25 min, then a 5 min break"],
     ["B1", "Start plan", "Button", "Checks the hours and start date, then starts a new plan"],
     ["B2", "Add subject", "Button", "Checks the subject, then adds it to the plan"],
-    ["B3", "Build my plan", "Button", "Calculates the schedule, totals, chart and CSV"],
+    ["B3", "Build my plan", "Button",
+     "Calculates the schedule, totals, chart, timetable, CSV and calendar file"],
     ["O1", "Status", "Output: read-only text box", "Plan started: 4.00 h a day from Tue 01 Dec 2026."],
     ["O2", "Subjects", "Output: table", "Maths | Sat 05 Dec 2026 | 4 | 4"],
     ["O3", "Plan summary", "Output: formatted text", "Maths: 11.67 h"],
     ["O4", "Plan chart", "Output: Matplotlib plot", "Stacked bar for each day"],
     ["O5", "Daily schedule", "Output: table", "Tue 01 Dec 2026 | 3.00 | 1.00"],
     ["O6", "Download", "Output: file", "study_plan.csv"],
+    ["O7", "Comparison", "Output: formatted text",
+     "Maths: 3.67 h more (8.00 h with an equal split, 11.67 h here)"],
+    ["O8", "Timetable", "Output: table", "16:00 | 16:25 | Maths"],
+    ["O9", "Calendar file for your phone", "Output: file", "study_plan.ics"],
+]
+
+# Number of rows in CONTROLS_ROWS that are inputs or buttons (the rest are outputs).
+PLANNER_INPUT_ROWS = 10
+
+PAGE_CONTROLS_HEADER = ["Tab", "Control", "Type", "Example of what the user enters or sees"]
+PAGE_CONTROLS_ROWS = [
+    ["Calendar", "What to remember", "Text box", "Submit lab report"],
+    ["Calendar", "Reminder date", "Text box", "2026-12-10"],
+    ["Calendar", "Reminder time (optional)", "Text box", "16:00 (blank means all day)"],
+    ["Calendar", "Remove a reminder", "List", "Thu 10 Dec 2026 · Submit lab report"],
+    ["Calendar", "Save reminder", "Button", "Checks the three boxes, then saves the reminder"],
+    ["Calendar", "Remove reminder", "Button", "Removes the reminder chosen in the list"],
+    ["Calendar", "Previous month / Next month", "2 buttons", "Shows another month in the grid"],
+    ["Calendar", "Reminder status", "Output: read-only text box", "Saved “Submit lab report”."],
+    ["Calendar", "Coming up", "Output: table",
+     "In 9 days | Submit lab report | Thu 10 Dec 2026, 16:00"],
+    ["Calendar", "Month grid", "Output: HTML table", "December 2026, with Exam: Maths on the 5th"],
+    ["Calendar", "Reminders for your phone calendar", "Output: file", "reminders.ics"],
+    ["Activities", "What you did", "Text box", "Chemistry club"],
+    ["Activities", "Activity date", "Text box", "2026-12-03 (blank means today)"],
+    ["Activities", "Note (optional)", "Text box", "Led the titration demo"],
+    ["Activities", "Remove an activity", "List", "Thu 03 Dec 2026 · Chemistry club"],
+    ["Activities", "Save activity", "Button", "Checks the three boxes, then saves the activity"],
+    ["Activities", "Remove activity", "Button", "Removes the activity chosen in the list"],
+    ["Activities", "Activity status", "Output: read-only text box",
+     "Saved “Chemistry club”. You have 1 saved."],
+    ["Activities", "Your activities", "Output: table",
+     "Thu 03 Dec 2026 | Chemistry club | Led the titration demo"],
 ]
 
 TASKS_HEADER = ["User task", "What the user types", "Button clicked", "What the user sees"]
 TASKS_ROWS = [
     ["1. Say how much time is available",
-     "Hours per day, for example 4. Start date, for example 2026-12-01, or leave it blank for today.",
+     "Hours per day, for example 4. Start date, for example 2026-12-01, or leave it blank for "
+     "today. The time they start each day (16:00) and a study method (Pomodoro).",
      "Start plan",
      "Status: Plan started: 4.00 h a day from Tue 01 Dec 2026. The Subjects table is empty and ready."],
     ["2. Add each exam",
@@ -75,7 +113,18 @@ TASKS_ROWS = [
     ["3. Get the plan",
      "Nothing more to type.",
      "Build my plan",
-     "Plan summary with total hours per subject, the chart, the daily schedule and a CSV download."],
+     "Plan summary with total hours per subject, what the rules changed, a timetable for day "
+     "one, the chart, the daily schedule, a CSV download and a calendar file."],
+    ["4. Remember a deadline (Calendar tab)",
+     "What to remember (Submit lab report), a date (2026-12-10) and, if wanted, a time (16:00).",
+     "Save reminder",
+     "Status: Saved. The reminder appears under Coming up and on its day in the month grid, "
+     "and a calendar file is ready for the phone."],
+    ["5. Keep a record (Activities tab)",
+     "What you did (Chemistry club), a date (blank means today) and an optional note.",
+     "Save activity",
+     "Status: Saved “Chemistry club”. You have 1 saved. The activity is listed and stays "
+     "there after the page is closed."],
 ]
 
 BASE_CLASS_HEADER = ["Member", "Type / signature", "Responsibility"]
@@ -117,11 +166,38 @@ BUTTON_ROWS = [
      "Success: status, subjects table updated, subject and exam boxes cleared, old plan outputs "
      "cleared. Error: status message; subjects unchanged; inputs kept so the user can fix them."],
     ["Build my plan",
-     "Plan from gr.State",
-     "build_plan(plan) → requires ≥ 1 subject → plan.build_schedule() → plan.totals() → "
-     "charts.plot_plan(schedule, plan.subjects) → schedule.to_csv()",
-     "Success: summary markdown, daily schedule, chart, CSV download. "
+     "Plan from gr.State, start time (text, may be blank), study method (radio)",
+     "build_plan(plan, start_time_text, method) → requires ≥ 1 subject → plan.build_schedule() "
+     "→ plan.totals() → charts.plot_plan(schedule, plan.subjects) → schedule.to_csv() → "
+     "equal_split_totals(plan) → sessions.plan_sessions(...) → calendar_file.save_calendar(...)",
+     "Success: summary, comparison, timetable, chart, daily schedule, CSV and calendar file. "
      "Error: status message; outputs cleared."],
+    ["Save reminder",
+     "What to remember (text), reminder date (text), reminder time (text, may be blank), "
+     "reminders from gr.BrowserState",
+     "save_reminder(reminders, title, date_text, time_text) → tracker.add_reminder(...) → "
+     "returns a new list",
+     "Success: status, Coming up table, month grid, calendar file; boxes cleared. "
+     "Error: status message; saved reminders and typed text kept."],
+    ["Remove reminder",
+     "The reminder chosen in the list",
+     "remove_reminder(reminders, label) → tracker.remove_item(...)",
+     "Success: status, table, grid and file updated. Error (nothing chosen): status message."],
+    ["Previous month, Next month",
+     "The month in gr.State",
+     "previous_month(month) / next_month(month) → monthview.shift_month(...) → show_month(...)",
+     "The month grid shows the new month. There is nothing to get wrong."],
+    ["Save activity",
+     "What you did (text), activity date (text, may be blank), note (text, may be blank), "
+     "activities from gr.BrowserState",
+     "save_activity(activities, title, date_text, note) → tracker.add_activity(...) → "
+     "returns a new list",
+     "Success: status, activities table, month grid; boxes cleared. "
+     "Error: status message; saved activities and typed text kept."],
+    ["Remove activity",
+     "The activity chosen in the list",
+     "remove_activity(activities, label) → tracker.remove_item(...)",
+     "Success: status and table updated. Error (nothing chosen): status message."],
 ]
 
 VALIDATION_HEADER = ["Field", "Case", "Error message shown in Status"]
@@ -145,6 +221,27 @@ VALIDATION_ROWS = [
      "Difficulty must be a whole number from 1 to 5."],
     ["Add subject before Start plan", "Any input", "Click Start plan first, then add your subjects."],
     ["Build plan with no subjects", "Any input", "Add at least one subject before building your plan."],
+    ["Start time (text)", "Blank → 09:00", "No error. 09:00 is used."],
+    ["", "Bad format (ValueError)", "Use the time format HH:MM, for example 16:00."],
+    ["", "Sessions and breaks end after 23:59",
+     "With these hours and breaks, your study day would run past midnight. Start earlier, or "
+     "choose fewer hours."],
+    ["Study method", "Radio (cannot be invalid in the UI; still validated)",
+     "Choose a study method from the list."],
+    ["Reminder or activity name", "Blank after trim",
+     "Type what to remember, for example Submit lab report. / Type what you did, for example "
+     "Chemistry club."],
+    ["", "> 60 chars", "Keep it under 60 characters."],
+    ["Reminder date", "Blank", "Enter the date of the reminder, for example 2026-12-10."],
+    ["", "Bad format", "Use the date format YYYY-MM-DD, for example 2026-12-10."],
+    ["Reminder time", "Blank → all day", "No error. The reminder is for the whole day."],
+    ["", "Bad format", "Use the time format HH:MM, for example 16:00."],
+    ["Activity date", "Blank → today", "No error. Today is used."],
+    ["", "Bad format", "Use the date format YYYY-MM-DD, for example 2026-12-01."],
+    ["Activity note", "> 200 chars", "Keep the note under 200 characters."],
+    ["Saved lists", "100 already saved",
+     "You can keep up to 100 activities. Remove one to add another. (The same for reminders.)"],
+    ["Remove", "Nothing chosen in the list", "Choose the one to remove from the list first."],
 ]
 
 OUTPUTS_HEADER = ["Output", "Gradio component", "What the user sees"]
@@ -164,6 +261,22 @@ OUTPUTS_ROWS = [
      "Stacked bar per day. X axis Date, Y axis Study hours, legend by subject, dashed vertical "
      "marker on each exam date, title Your study plan."],
     ["Download", "File", "study_plan.csv of the daily schedule (Pandas to_csv)."],
+    ["Comparison", "Markdown",
+     "One line per subject: the hours it gains or loses against an equal split, as "
+     "Maths: 3.67 h more (8.00 h with an equal split, 11.67 h here)."],
+    ["Timetable", "Dataframe (read-only)",
+     "The first study day by the clock. Columns Start, End, What. Times as 16:00. "
+     "Breaks are rows named Break."],
+    ["Calendar file", "File",
+     "study_plan.ics: one event per subject per day with a 10-minute alarm, for a phone calendar."],
+    ["Coming up (Calendar tab)", "Dataframe (read-only)",
+     "Columns When, Reminder, Date. When is in words: Today, Tomorrow, In 9 days, Overdue by 1 day."],
+    ["Month grid (Calendar tab)", "HTML table",
+     "One month, Monday first. Each day lists Exam: …, Reminder: … and Done: … in words. "
+     "Today is highlighted and also marked in words for screen readers."],
+    ["Reminders file (Calendar tab)", "File", "reminders.ics with an alarm for each reminder."],
+    ["Your activities (Activities tab)", "Dataframe (read-only)",
+     "Columns Date, Activity, Note, newest first. An empty state is shown when nothing is saved."],
 ]
 
 EXAMPLE_HEADER = ["Days", "Maths weight", "Physics weight", "Maths h", "Physics h"]
@@ -342,11 +455,12 @@ def add_front_end_section(doc) -> None:
     """Section 2: user tasks, the wireframe and the list of controls."""
     doc.add_heading("2. Front end and features", level=1)
     doc.add_paragraph(
-        "The screen has three tabs. Home opens first: a short landing page that says what the "
+        "The screen has five tabs. Home opens first: a short landing page that says what the "
         "app does, shows a plan made by the real code and links to the planner. Planner holds "
-        "every control. How it works has text only. Home and How it works add no text boxes, "
-        "buttons or outputs. In the Planner tab the inputs are on the left and the plan is on the "
-        "right. On a phone the inputs come first and the plan is below them.")
+        "the main controls. Calendar keeps reminders and shows a month grid. Activities keeps a "
+        "record of what the student has done. How it works has text only. In each tab the "
+        "inputs are on the left and the results are on the right. On a phone the inputs come "
+        "first and the results are below them.")
     doc.add_heading("2.1 User tasks", level=2)
     add_table(doc, TASKS_HEADER, TASKS_ROWS, [1.4, 2.1, 0.9, 2.1])
     doc.add_heading("2.2 Interface sketch", level=2)
@@ -354,18 +468,36 @@ def add_front_end_section(doc) -> None:
                 "Figure 1. Wireframe of the screen. Solid tags are inputs and buttons; "
                 "outlined tags are outputs.")
     doc.add_heading("2.3 Controls", level=2)
-    doc.add_paragraph("The interface has:")
+    doc.add_paragraph("The Planner tab has:")
     add_bullets(doc, [
-        "4 text boxes: Hours per day, Start date, Subject, Exam date",
-        "1 radio group: Difficulty (1 to 5)",
+        "5 text boxes: Hours per day, Start date, Start time, Subject, Exam date",
+        "2 radio groups: Difficulty (1 to 5), Study method (3 choices)",
         "3 buttons: Start plan, Add subject, Build my plan",
-        "6 outputs: Status, Subjects, Plan summary, Daily schedule, Plan chart, Download",
+        "9 outputs: Status, Subjects, Plan summary, Comparison, Timetable, Plan chart, "
+        "Daily schedule, Download, Calendar file",
     ])
+    doc.add_paragraph("The Calendar and Activities tabs add:")
+    add_bullets(doc, [
+        "6 text boxes: What to remember, Reminder date, Reminder time, What you did, "
+        "Activity date, Note",
+        "2 lists: Remove a reminder, Remove an activity",
+        "6 buttons: Save reminder, Remove reminder, Previous month, Next month, Save activity, "
+        "Remove activity",
+        "6 outputs: Reminder status, Coming up, Month grid, Reminders file, Activity status, "
+        "Your activities",
+    ])
+    doc.add_paragraph(
+        "In total: 11 text boxes, 2 radio groups, 2 lists, 9 buttons and 15 outputs.")
     doc.add_page_break()
-    doc.add_paragraph("Inputs and buttons (tags match Figure 1):")
-    add_table(doc, CONTROLS_HEADER, CONTROLS_ROWS[:8], [0.4, 1.9, 1.7, 2.5])
-    doc.add_paragraph("Outputs:")
-    add_table(doc, CONTROLS_HEADER, CONTROLS_ROWS[8:], [0.4, 1.9, 1.7, 2.5])
+    doc.add_paragraph("Planner inputs and buttons (tags match Figure 1):")
+    add_table(doc, CONTROLS_HEADER, CONTROLS_ROWS[:PLANNER_INPUT_ROWS], [0.4, 1.9, 1.7, 2.5])
+    doc.add_paragraph("Planner outputs:")
+    add_table(doc, CONTROLS_HEADER, CONTROLS_ROWS[PLANNER_INPUT_ROWS:], [0.4, 1.9, 1.7, 2.5])
+    doc.add_heading("2.4 Calendar and Activities tabs", level=2)
+    doc.add_paragraph(
+        "Reminders and activities are saved in the browser of the student (gr.BrowserState), "
+        "so they are still there when the page is opened again. No account is needed.")
+    add_table(doc, PAGE_CONTROLS_HEADER, PAGE_CONTROLS_ROWS, [0.8, 1.7, 1.5, 2.5])
 
 
 def add_back_end_section(doc) -> None:
@@ -381,6 +513,10 @@ def add_back_end_section(doc) -> None:
         "the subclass rule (the 7-day boost) is used and the loop in the base class does not "
         "change.")
     doc.add_paragraph(
+        "A second subclass, EqualStudyPlan(StudyPlan), overrides weight() to return 1 for "
+        "every subject. It is never shown as a plan: it only works out what an equal split "
+        "would give, so the Comparison output can show what the rules changed.")
+    doc.add_paragraph(
         "Every validation failure raises PlanInputError(ValueError), which is defined in "
         "planner/validation.py. Each callback catches it and shows the message in Status.")
     doc.add_page_break()
@@ -390,9 +526,11 @@ def add_back_end_section(doc) -> None:
     add_landscape_page(doc)
     doc.add_heading("3.5 Flowchart", level=2)
     add_picture(doc, PHASE1 / "flowchart.png", 9.0,
-                "Figure 2. What happens after each button click, one row per button. Diamonds "
-                "are decisions; a “yes” on any validation check stops with an error message "
-                "and leaves the data unchanged.")
+                "Figure 2. What happens after each Planner button click, one row per button. "
+                "Diamonds are decisions; a “yes” on any validation check stops with an error "
+                "message and leaves the data unchanged. The Save and Remove buttons on the "
+                "Calendar and Activities tabs follow the same pattern: check, then either save "
+                "or show the message (see the button map).")
 
 
 def add_schedule_steps(doc) -> None:
@@ -530,7 +668,7 @@ def report_requirements(doc) -> None:
     add_table(doc, USERS_HEADER, USERS_ROWS, [2.1, 2.2, 2.2])
     doc.add_heading("1.2 Interface sketch", level=2)
     add_picture(doc, PHASE1 / "ui_sketch.png", 6.3,
-                "Figure 1. The planned screen: 4 text boxes, 1 radio group, 3 buttons, 6 outputs.")
+                "Figure 1. The Planner tab: 5 text boxes, 2 radio groups, 3 buttons, 9 outputs.")
     doc.add_page_break()
     doc.add_heading("1.3 Button map", level=2)
     add_table(doc, BUTTON_HEADER, BUTTON_ROWS, [1.0, 1.5, 2.0, 2.0], size=9)
@@ -703,6 +841,22 @@ def report_interface(doc, example: dict) -> None:
         "disappears, so the user can see when each subject stops and the others take over.")
     add_picture(doc, crop_image(SHOTS / "05_mobile.png", REPORT / "mobile_top.png", 2700), 2.2,
                 "Figure 6. The same screen at phone width (390 px): inputs first, then the plan.")
+    doc.add_page_break()
+    doc.add_heading("4.3 Timetable, calendar and activities", level=2)
+    doc.add_paragraph(
+        "The plan says how many hours each subject gets. The timetable turns the first day "
+        "into clock times with the study method the user chose: with Pomodoro from 16:00, "
+        "Maths runs in 25-minute sessions with 5-minute breaks and the day ends at 20:50. "
+        "Breaks are added on top, so the study time is still exactly 4 hours. The Comparison "
+        "output shows what the rules changed: an equal split would give Maths 8.00 h, and the "
+        "plan gives it 11.67 h. The calendar file puts every study day in the phone's "
+        "calendar with an alarm, because a web page cannot remind anyone when it is closed.")
+    add_picture(doc, SHOTS / "13_calendar.png", 5.6,
+                "Figure 7. The Calendar tab: a saved reminder, and the month grid showing the "
+                "Maths exam, the reminder and an activity on their days.")
+    add_picture(doc, crop_image(SHOTS / "14_activities.png", REPORT / "activities_top.png", 1500),
+                5.6, "Figure 8. The Activities tab: a saved activity. It is kept in the browser, "
+                     "so it is still there after the page is reloaded.")
 
 
 def report_findings(doc, plans: dict) -> None:
@@ -721,11 +875,13 @@ def report_findings(doc, plans: dict) -> None:
     doc.add_heading("5.2 Limitation", level=2)
     doc.add_paragraph(
         "The plan uses the same number of hours every day and has no rest days, and the "
-        "difficulty is the user’s own rating, so two users may rate the same subject differently.")
+        "difficulty is the user’s own rating, so two users may rate the same subject differently. "
+        "Reminders and activities are saved in one browser only, so they do not follow the "
+        "student to another device.")
     doc.add_heading("5.3 Improvement", level=2)
     doc.add_paragraph(
-        "Let the user mark rest days or different hours for weekends, and export the plan as "
-        "a calendar (.ics) file so it appears in their phone’s calendar.")
+        "Let the user mark rest days or different hours for weekends, and rebuild the rest of "
+        "the plan after a missed day, so the lost hours are shared out again.")
     doc.add_heading("5.4 Contributions", level=2)
     add_table(doc, ["Member", "Work done"],
               [["Awais Nevrekar", "[DESCRIBE YOUR WORK]"]], [2.5, 4.0])
@@ -879,7 +1035,7 @@ def slides_story(deck, plans: dict) -> None:
     slide_picture(slide, crop_image(SHOTS / "01_result.png", SLIDES / "screen.png", 2050), 0.7, 1.6, 5.2)
     slide_text(slide, 7.6, 1.8, 5.2, 4.5, [
         "Inputs on the left, the plan on the right.",
-        "4 text boxes, 1 radio group, 3 buttons, 6 outputs.",
+        "Planner: 5 text boxes, 2 radio groups, 3 buttons, 9 outputs.",
         "Status box shows success or the exact error.",
         "On a phone the columns stack, inputs first.",
     ], size=20)

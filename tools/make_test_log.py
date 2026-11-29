@@ -18,7 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from planner import app, formatting, sessions, tracker, validation
+from planner import app, formatting, pages, sessions, tracker, validation
 from planner.models import SmartStudyPlan, equal_split_totals
 from planner.validation import PlanInputError
 
@@ -256,7 +256,20 @@ def case_t16() -> tuple:
 
 
 def case_t17() -> tuple:
-    """T17: a reminder needs a date, and its time must be HH:MM."""
+    """T17: an activity with no name, saved list unchanged, corrected retry succeeds."""
+    saved = []
+    first = pages.save_activity(saved, " ", "2026-12-03", "")
+    untouched = first[1] == app.gr.skip() and saved == []
+    second = pages.save_activity(saved, "Chemistry club", "2026-12-03", "Led the demo")
+    actual = (f'1) Status: "{status(first)}" 2) Saved list unchanged ({untouched}). '
+              f'3) Retry → Status: "{status(second)}", {len(second[1])} saved')
+    passed = (status(first) == "Type what you did, for example Chemistry club." and untouched
+              and len(second[1]) == 1 and second[1][0]["date"] == "2026-12-03")
+    return actual, passed
+
+
+def case_t18() -> tuple:
+    """T18: a reminder needs a date, and its time must be HH:MM."""
     no_date = attempt(tracker.add_reminder, [], "Submit lab report", "", "")
     bad_time = attempt(tracker.add_reminder, [], "Submit lab report", "2026-12-10", "4pm")
     good = attempt(tracker.add_reminder, [], "Submit lab report", "2026-12-10", "16:00")
@@ -302,8 +315,10 @@ CASES = [
      "Accepted (ends 23:59) / rejected (past midnight)", case_t15),
     ("T16", "Invalid + retry", "Start time 4pm → Build my plan; then 16:00 → Build my plan",
      "First: time format error, plan unchanged, no chart. Then: plan ready", case_t16),
-    ("T17", "Invalid", "Reminder with no date; reminder with time 4pm; then a valid one",
-     "Date error / time format error / accepted", case_t17),
+    ("T17", "Invalid + retry", "Activity name blank → Save activity; then Chemistry club → "
+     "Save activity", "First: name error, saved list unchanged. Then: 1 saved", case_t17),
+    ("T18", "Invalid", "Reminder with no date; reminder with time 4pm; then a valid one",
+     "Date error / time format error / accepted", case_t18),
 ]
 
 
