@@ -120,13 +120,18 @@ PRODUCT.md, DESIGN.md      the design brief and the design system
 ## Branches
 
 `main` is the complete app. Each feature branch points at the commit where that stage was
-finished, so every branch is a working app that includes the stages before it.
+finished, so every branch is a working app that includes the stages before it. On the
+study-methods and reminder-calendar branches the report, slides, requirements sheet,
+screenshots and notebook are from the stage before; they are up to date from
+`feature/activities` onwards.
 
 | Branch | What it adds |
 |---|---|
 | `feature/core-planner` | The planner, tests, notebook, report and slides |
 | `feature/landing-page` | The Home tab, the page-not-found page, the design brief and system |
-| `feature/study-methods-calendar-activities` | Study methods and the timetable, calendar files, the reminder calendar, the activities page |
+| `feature/study-methods` | A start time, Pomodoro and other study methods, the day-one timetable, a calendar file, the comparison with an equal split |
+| `feature/reminder-calendar` | The Calendar tab: reminders, the month grid, a calendar file of reminders |
+| `feature/activities` | The Activities tab: a record of what you have done |
 | `feature/home-page-green-and-glass` | The green hero, the rounded glass top bar, scroll-linked motion |
 | `feature/liquid-glass-and-interaction` | The dotted interactive background, liquid glass, the sliding tab marker, hover feedback |
 
