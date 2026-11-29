@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kage Study Planner: UI sketch: Calendar and Activities</title>
+<style>
+  /* Greyscale wireframe: boxes, labels and button positions only. */
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 40px; width: 1400px; background: #ffffff; color: #222222;
+         font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+  h1 { font-size: 30px; font-weight: 400; margin: 0 0 4px; }
+  .sub { color: #666666; margin: 0 0 24px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1.5px solid #bbbbbb; margin: 0 0 24px; }
+  .tab { padding: 6px 0; font-size: 18px; color: #777777; }
+  .tab.on { color: #222222; border-bottom: 2px solid #222222; margin-bottom: -1.5px; }
+  .cols { display: flex; gap: 48px; align-items: flex-start; }
+  .left { flex: 5; }
+  .right { flex: 7; }
+  .col-title { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #666666;
+               border-bottom: 2px solid #222222; padding-bottom: 6px; margin-bottom: 16px; }
+  .step { font-size: 19px; margin: 20px 0 10px; }
+  .step:first-of-type { margin-top: 0; }
+  label { display: block; font-size: 14px; color: #444444; margin: 10px 0 4px; }
+  .box { border: 1.5px solid #555555; border-radius: 6px; padding: 10px 12px; color: #999999;
+         background: #ffffff; min-height: 42px; }
+  .pair { display: flex; gap: 16px; }
+  .pair > div { flex: 1; }
+  .radio { display: flex; gap: 18px; padding: 8px 0; }
+  .radio span { display: inline-flex; align-items: center; gap: 6px; }
+  .radio i { width: 16px; height: 16px; border: 1.5px solid #555555; border-radius: 50%; display: inline-block; }
+  .btn { display: inline-block; border: 1.5px solid #222222; border-radius: 6px; padding: 10px 18px;
+         margin-top: 12px; font-size: 16px; background: #ffffff; }
+  .btn.primary { background: #222222; color: #ffffff; }
+  .out { border: 1.5px dashed #777777; border-radius: 6px; padding: 12px 14px; background: #f3f3f3;
+         color: #555555; margin-top: 12px; }
+  .out b { color: #222222; font-weight: 600; }
+  .tag { display: inline-block; min-width: 30px; text-align: center; font-size: 12px; font-weight: 700;
+         border-radius: 10px; padding: 2px 7px; margin-right: 8px; background: #222222; color: #ffffff; }
+  .tag.o { background: #ffffff; color: #222222; border: 1.5px solid #222222; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; }
+  th, td { border-bottom: 1px solid #bbbbbb; padding: 6px 8px; text-align: left; }
+  th { color: #222222; }
+  .chart { height: 190px; display: flex; align-items: flex-end; gap: 10px; padding: 12px 8px 0;
+           border-left: 1.5px solid #555555; border-bottom: 1.5px solid #555555; margin-top: 10px; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bar div { width: 100%; }
+  .dark { background: #555555; }
+  .light { background: #bbbbbb; }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: #666666; margin-top: 4px; }
+  .legend { margin-top: 28px; border-top: 1px solid #bbbbbb; padding-top: 14px; font-size: 14px; color: #444444;
+            display: flex; gap: 36px; }
+</style>
+</head>
+<body>
+  <h1>Calendar and Activities tabs</h1>
+  <p class="sub">Wireframe: inputs on the left, outputs on the right. On a phone the columns stack, inputs first.</p>
+<div class="tabs"><span class="tab">Home</span><span class="tab">Planner</span><span class="tab on">Calendar</span><span class="tab">Activities</span><span class="tab">How it works</span></div>
+  <div class="cols">
+    <div class="left">
+      <div class="col-title">Inputs</div>
+      <label><span class="tag">C1</span>What to remember</label><div class="box">e.g. Submit lab report</div>
+      <div class="pair">
+        <div><label><span class="tag">C2</span>Reminder date</label><div class="box">YYYY-MM-DD</div></div>
+        <div><label><span class="tag">C3</span>Reminder time (optional)</label><div class="box">HH:MM</div></div>
+      </div>
+      <div class="btn primary"><span class="tag o">C4</span>Save reminder</div>
+      <div class="out"><span class="tag o">C5</span><b>Reminder status</b>: success message or the exact error</div>
+      <div class="out"><span class="tag o">C6</span><b>Coming up</b> table
+        <table><tr><th>When</th><th>Reminder</th><th>Date</th></tr>
+        <tr><td>In 9 days</td><td>Submit lab report</td><td>Thu 10 Dec 2026, 16:00</td></tr></table></div>
+      <label><span class="tag">C7</span>Remove a reminder (list)</label><div class="box">Thu 10 Dec 2026 - Submit lab report</div>
+      <div class="btn"><span class="tag o">C8</span>Remove reminder</div>
+      <div class="out"><span class="tag o">C9</span><b>Reminders file</b>: reminders.ics</div>
+    </div>
+    <div class="right">
+      <div class="col-title">Outputs: month grid</div>
+      <div><span class="btn"><span class="tag o">C10</span>Previous month</span>
+           <span class="btn"><span class="tag o">C11</span>Next month</span></div>
+      <div class="out"><span class="tag o">C12</span><b>Month grid</b>: December 2026, Monday first
+        <table><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+        <tr><td></td><td>1</td><td>2</td><td>3<br>Done: Chemistry club</td><td>4</td><td>5<br>Exam: Maths</td><td>6</td></tr>
+        <tr><td>7</td><td>8</td><td>9</td><td>10<br>Reminder 16:00: Submit lab report</td><td>11</td><td>12</td><td>13</td></tr></table></div>
+    </div>
+  </div>
+<div class="tabs" style="margin-top:48px"><span class="tab">Home</span><span class="tab">Planner</span><span class="tab">Calendar</span><span class="tab on">Activities</span><span class="tab">How it works</span></div>
+  <div class="cols">
+    <div class="left">
+      <div class="col-title">Inputs</div>
+      <label><span class="tag">A1</span>What you did</label><div class="box">e.g. Chemistry club</div>
+      <label><span class="tag">A2</span>Activity date</label><div class="box">YYYY-MM-DD (blank = today)</div>
+      <label><span class="tag">A3</span>Note (optional)</label><div class="box">e.g. Led the titration demo</div>
+      <div class="btn primary"><span class="tag o">A4</span>Save activity</div>
+      <div class="out"><span class="tag o">A5</span><b>Activity status</b>: success message or the exact error</div>
+    </div>
+    <div class="right">
+      <div class="col-title">Outputs</div>
+      <div class="out"><span class="tag o">A6</span><b>Your activities</b> table
+        <table><tr><th>Date</th><th>Activity</th><th>Note</th></tr>
+        <tr><td>Thu 03 Dec 2026</td><td>Chemistry club</td><td>Led the titration demo</td></tr></table></div>
+      <label><span class="tag">A7</span>Remove an activity (list)</label><div class="box">Thu 03 Dec 2026 - Chemistry club</div>
+      <div class="btn"><span class="tag o">A8</span>Remove activity</div>
+    </div>
+  </div>
+</body>
+</html>

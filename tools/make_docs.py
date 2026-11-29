@@ -157,26 +157,26 @@ BUTTON_HEADER = ["Gradio button", "Inputs and validation", "Callback and process
 BUTTON_ROWS = [
     ["Start plan",
      "Hours per day (text), Start date (text, may be blank)",
-     "start_plan(hours_text, start_text) → creates SmartStudyPlan(...) → stores it in gr.State",
+     "start_plan(hours_text, start_text) → SmartStudyPlan(...), whose __init__ calls validation.parse_hours() and validation.parse_start_date() → stores it in gr.State",
      "Success: status, empty subjects table (empty state), plan outputs cleared. "
      "Error: status message; existing plan kept."],
     ["Add subject",
      "Subject (text), Exam date (text), Difficulty (radio 1 to 5), plan from gr.State",
-     "add_subject(plan, name, exam_text, difficulty) → requires a plan → plan.add_subject(...)",
+     "add_subject(plan, name, exam_text, difficulty) → validation.require_plan() → plan.add_subject(...), which calls validation.check_subject_limit(), clean_name(), parse_exam_date() and check_difficulty()",
      "Success: status, subjects table updated, subject and exam boxes cleared, old plan outputs "
      "cleared. Error: status message; subjects unchanged; inputs kept so the user can fix them."],
     ["Build my plan",
      "Plan from gr.State, start time (text, may be blank), study method (radio)",
-     "build_plan(plan, start_time_text, method) → requires ≥ 1 subject → plan.build_schedule() "
-     "→ plan.totals() → charts.plot_plan(schedule, plan.subjects) → schedule.to_csv() → "
-     "equal_split_totals(plan) → sessions.plan_sessions(...) → calendar_file.save_calendar(...)",
+     "build_plan(plan, start_time_text, method) → validation.require_plan() → "
+     "plan.build_schedule() (calls validation.require_subjects()) → plan.totals() → charts.plot_plan(schedule, plan.subjects) → schedule.to_csv() → "
+     "equal_split_totals(plan) → validation.parse_clock_time() and check_method() → sessions.plan_sessions(...) → calendar_file.save_calendar(...)",
      "Success: summary, comparison, timetable, chart, daily schedule, CSV and calendar file. "
      "Error: status message; outputs cleared."],
     ["Save reminder",
      "What to remember (text), reminder date (text), reminder time (text, may be blank), "
      "reminders from gr.BrowserState",
-     "save_reminder(reminders, title, date_text, time_text) → tracker.add_reminder(...) → "
-     "returns a new list",
+     "save_reminder(reminders, title, date_text, time_text) → tracker.add_reminder(...), which calls validation.check_item_limit(), clean_title(), "
+     "parse_reminder_date() and parse_clock_time() → returns a new list",
      "Success: status, Coming up table, month grid, calendar file; boxes cleared. "
      "Error: status message; saved reminders and typed text kept."],
     ["Remove reminder",
@@ -190,14 +190,43 @@ BUTTON_ROWS = [
     ["Save activity",
      "What you did (text), activity date (text, may be blank), note (text, may be blank), "
      "activities from gr.BrowserState",
-     "save_activity(activities, title, date_text, note) → tracker.add_activity(...) → "
-     "returns a new list",
+     "save_activity(activities, title, date_text, note) → tracker.add_activity(...), which calls validation.check_item_limit(), clean_title(), "
+     "parse_activity_date() and clean_note() → returns a new list",
      "Success: status, activities table, month grid; boxes cleared. "
      "Error: status message; saved activities and typed text kept."],
     ["Remove activity",
      "The activity chosen in the list",
      "remove_activity(activities, label) → tracker.remove_item(...)",
      "Success: status and table updated. Error (nothing chosen): status message."],
+]
+
+TYPES_HEADER = ["Input", "Data type", "Valid values"]
+TYPES_ROWS = [
+    ["Hours per day", "Text, read as float", "A number above 0 and at most 16, for example 3 or 2.5"],
+    ["Start date", "Text, read as datetime.date", "YYYY-MM-DD, or blank for today"],
+    ["Start time", "Text, read as datetime.time", "HH:MM from 00:00 to 23:59, or blank for 09:00"],
+    ["Study method", "Text from a fixed list", "Pomodoro, Long focus or No breaks"],
+    ["Subject name", "Text (str)",
+     "1 to 40 characters, not already in the plan (ignoring case and spaces)"],
+    ["Exam date", "Text, read as datetime.date",
+     "YYYY-MM-DD, after the start date and at most 365 days after it"],
+    ["Difficulty", "int", "A whole number from 1 to 5"],
+    ["Reminder or activity name", "Text (str)", "1 to 60 characters"],
+    ["Reminder date", "Text, read as datetime.date", "YYYY-MM-DD (required)"],
+    ["Reminder time", "Text, read as datetime.time", "HH:MM, or blank for all day"],
+    ["Activity date", "Text, read as datetime.date", "YYYY-MM-DD, or blank for today"],
+    ["Activity note", "Text (str)", "Up to 200 characters, may be blank"],
+    ["Saved lists", "list of dict", "At most 100 activities and 100 reminders"],
+]
+
+SAVED_HEADER = ["Data", "Stored as", "Fields"]
+SAVED_ROWS = [
+    ["Reminder", "dict in a list (gr.BrowserState)",
+     'title (str), date ("YYYY-MM-DD"), time ("HH:MM" or "" for all day)'],
+    ["Activity", "dict in a list (gr.BrowserState)",
+     'title (str), date ("YYYY-MM-DD"), note (str, may be "")'],
+    ["Session", "dict, made when Build my plan is clicked",
+     "start (datetime), end (datetime), what (subject name or Break)"],
 ]
 
 VALIDATION_HEADER = ["Field", "Case", "Error message shown in Status"]
@@ -498,6 +527,9 @@ def add_front_end_section(doc) -> None:
         "Reminders and activities are saved in the browser of the student (gr.BrowserState), "
         "so they are still there when the page is opened again. No account is needed.")
     add_table(doc, PAGE_CONTROLS_HEADER, PAGE_CONTROLS_ROWS, [0.8, 1.7, 1.5, 2.5])
+    add_picture(doc, PHASE1 / "ui_sketch_tabs.png", 6.5,
+                "Figure 1b. Wireframe of the Calendar and Activities tabs. Solid tags are inputs "
+                "and buttons (C = Calendar, A = Activities); outlined tags are outputs.")
 
 
 def add_back_end_section(doc) -> None:
@@ -516,15 +548,21 @@ def add_back_end_section(doc) -> None:
         "A second subclass, EqualStudyPlan(StudyPlan), overrides weight() to return 1 for "
         "every subject. It is never shown as a plan: it only works out what an equal split "
         "would give, so the Comparison output can show what the rules changed.")
+    doc.add_heading("3.3 Data kept outside the plan classes", level=2)
+    doc.add_paragraph(
+        "Reminders and activities are not classes. They are plain dictionaries in lists, so "
+        "they can be saved as text in the browser. planner/tracker.py checks them and always "
+        "returns a new list, so a failed check cannot leave a list half changed.")
+    add_table(doc, SAVED_HEADER, SAVED_ROWS, [1.2, 2.2, 3.1])
     doc.add_paragraph(
         "Every validation failure raises PlanInputError(ValueError), which is defined in "
         "planner/validation.py. Each callback catches it and shows the message in Status.")
     doc.add_page_break()
-    doc.add_heading("3.3 Button map", level=2)
+    doc.add_heading("3.4 Button map", level=2)
     add_table(doc, BUTTON_HEADER, BUTTON_ROWS, [1.0, 1.5, 2.0, 2.0], size=9)
     add_schedule_steps(doc)
     add_landscape_page(doc)
-    doc.add_heading("3.5 Flowchart", level=2)
+    doc.add_heading("3.6 Flowchart", level=2)
     add_picture(doc, PHASE1 / "flowchart.png", 9.0,
                 "Figure 2. What happens after each Planner button click, one row per button. "
                 "Diamonds are decisions; a “yes” on any validation check stops with an error "
@@ -535,7 +573,7 @@ def add_back_end_section(doc) -> None:
 
 def add_schedule_steps(doc) -> None:
     """Section 3.4: the build_schedule() algorithm in plain steps."""
-    doc.add_heading("3.4 Algorithm of build_schedule()", level=2)
+    doc.add_heading("3.5 Algorithm of build_schedule()", level=2)
     steps = [
         "Find the latest exam date among the subjects.",
         "Make the list of study days: every date from the start date up to the day before "
@@ -557,14 +595,19 @@ def add_schedule_steps(doc) -> None:
 def add_validation_section(doc) -> None:
     """Section 4: validation rules, output formats and two worked examples."""
     doc.add_heading("4. Validation and output formats", level=1)
-    doc.add_heading("4.1 Validation rules and messages", level=2)
+    doc.add_heading("4.1 Input data types and valid values", level=2)
+    doc.add_paragraph(
+        "Every box on the screen gives the program text. validation.py turns it into the type "
+        "below, or raises PlanInputError.")
+    add_table(doc, TYPES_HEADER, TYPES_ROWS, [1.7, 1.9, 2.9])
+    doc.add_heading("4.2 Validation rules and messages", level=2)
     doc.add_paragraph(
         "All checks are in planner/validation.py. If a check fails, nothing is saved and the "
         "Status box shows the message below. The user corrects the value and clicks the button "
         "again.")
     add_table(doc, VALIDATION_HEADER, VALIDATION_ROWS, [1.5, 1.7, 3.3])
     doc.add_page_break()
-    doc.add_heading("4.2 Outputs and formats", level=2)
+    doc.add_heading("4.3 Outputs and formats", level=2)
     add_table(doc, OUTPUTS_HEADER, OUTPUTS_ROWS, [1.1, 1.6, 3.8])
     add_valid_example(doc)
     add_invalid_example(doc)
@@ -572,7 +615,7 @@ def add_validation_section(doc) -> None:
 
 def add_valid_example(doc) -> None:
     """Section 4.3: the worked example (test T1) with its expected results."""
-    doc.add_heading("4.3 Valid example (test T1)", level=2)
+    doc.add_heading("4.4 Valid example (test T1)", level=2)
     doc.add_paragraph("Start date 2026-12-01, 4 hours per day, then two subjects:")
     add_bullets(doc, [
         "Maths: difficulty 4, exam 2026-12-05 (study days 1 to 4 Dec)",
@@ -588,7 +631,7 @@ def add_valid_example(doc) -> None:
 
 def add_invalid_example(doc) -> None:
     """Section 4.4: the invalid-then-corrected example (test T7)."""
-    doc.add_heading("4.4 Invalid example with correction (test T7)", level=2)
+    doc.add_heading("4.5 Invalid example with correction (test T7)", level=2)
     add_table(doc, T7_HEADER, T7_ROWS, [0.5, 2.7, 3.3])
     doc.add_paragraph(
         "The text three cannot be turned into a number, so float() raises ValueError. "
@@ -1153,6 +1196,9 @@ def render_ui_sketch() -> Path:
         page = browser.new_page(viewport={"width": 1400, "height": 900}, device_scale_factor=2)
         page.goto(source.as_uri())
         page.screenshot(path=str(target), full_page=True)
+        # The second wireframe shows the Calendar and Activities tabs.
+        page.goto((PHASE1 / "ui_sketch_tabs.html").as_uri())
+        page.screenshot(path=str(PHASE1 / "ui_sketch_tabs.png"), full_page=True)
         browser.close()
     return target
 
