@@ -45,6 +45,9 @@ def save(page, name: str) -> None:
     and would otherwise be drawn in the middle of the picture.
     """
     page.evaluate("window.scrollTo(0, 0)")
+    # The dotted background is fixed to the screen, so in a full-page picture it would only
+    # cover the first screenful. It is left out here; 16_interactive.png shows it.
+    page.add_style_tag(content=".page-canvas { display: none !important; }")
     page.wait_for_timeout(600)
     page.screenshot(path=str(SHOTS / name), full_page=True)
     print("Saved", name)
@@ -171,6 +174,29 @@ def shoot_landing(browser, url: str) -> None:
         page.add_style_tag(content=".landing .hero, .landing .closing { animation: none !important; }")
         save(page, name)
         page.close()
+    # One screen-sized picture with the pointer on the page: the dots and the glass bar react.
+    page = browser.new_page(viewport=DESKTOP, device_scale_factor=2)
+    page.goto(url)
+    expect(page.get_by_role("heading", name="Know what to study today.")).to_be_visible()
+    page.wait_for_timeout(1200)
+    page.mouse.move(900, 80)
+    page.mouse.move(930, 300, steps=8)
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(SHOTS / "16_interactive.png"))
+    print("Saved 16_interactive.png")
+    # The highlighter under the tabs must move to the tab that is opened.
+    page.get_by_role("tab", name="Planner").click()
+    page.wait_for_timeout(700)
+    moved = page.evaluate("""() => {
+      const marker = document.querySelector('.tab-indicator');
+      const open = document.querySelector('.tab-container:not(.visually-hidden) [aria-selected="true"]');
+      return marker && open && marker.style.transform === 'translateX(' + open.offsetLeft + 'px)';
+    }""")
+    if not moved:
+        raise AssertionError("The tab marker did not slide to the open tab")
+    print("Tab marker follows the open tab")
+    page.close()
+
     page = browser.new_page(viewport=DESKTOP, device_scale_factor=2)
     response = page.goto(url + "no-such-page")
     if response.status != 404:

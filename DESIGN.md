@@ -53,7 +53,12 @@ forms and tables are left-aligned because that is how they are read.
   (`--r-pill`) for the top bar, the tabs and the home page's main links. Round things (radio
   dots, the toggle) are circles.
 - No cards and no shadows. Areas are separated by space and a hairline.
-- Glass is used once: the top bar. It is one rounded bar that floats at the top of the screen
+- The page is squared paper: a grid of faint dots is drawn behind every tab (a canvas fixed to
+  the screen). Around the pointer the dots grow, turn amber and glow, on the page and inside
+  the green hero. On touch screens and with reduced motion the dots are still.
+- Glass is used once: the top bar. It is liquid glass: thin (`--glass-alpha` 40%), strongly
+  blurred, with bright rims inside its edge (`--glass-edge`) and a soft light that follows the
+  pointer along it (`--glass-sheen`, `--bar-x`). It is one rounded bar that floats at the top of the screen
   with the name, the tabs and the theme switch in it, and the page shows through it, blurred,
   as it scrolls underneath (`--glass`, `--glass-blur`, a soft `--glass-shadow`). Nothing else is
   translucent and nothing else has a shadow. On a phone the name and the switch sit in their own
@@ -73,12 +78,15 @@ Real photographs only, in `static/photos`, with their source and licence in
 
 ## Motion
 
+Motion is quick: 120 ms for feedback, 200 ms for moves, 420 ms for the largest entrances.
 Motion explains something or it is removed. Keyframes only move transform and opacity; the
 photo on the home page is uncovered with a clip-path transition.
 
 | Moment | What it shows |
 |---|---|
 | A button dips while pressed, then a ring spreads from it | The click registered |
+| Every control lifts or tints a little under the pointer (buttons, tabs, the theme switch, the difficulty choices, text boxes) | This can be pressed |
+| The highlighter under the open tab slides to the tab you open, and the new page fades in | Where you were and where you are now |
 | The dots behind the hero grow and turn amber around the pointer, then settle | The page answers you; the highlighter follows your hand |
 | When the page opens, the highlighter is drawn across the word "today" | What the product is about |
 | Scroll-linked (where the browser can): the hero draws back and dims as it leaves, the closing panel grows as it arrives, a thin amber line along the top bar shows how far down you are | Where you are in the page |

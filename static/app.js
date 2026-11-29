@@ -66,7 +66,7 @@
 
   // ------------------------------------------------------- click feedback
   // A ring spreads out from a button when it is pressed (styled in static/app.css).
-  const RING_MS = 450;
+  const RING_MS = 350;
   document.addEventListener("pointerdown", (event) => {
     const button = event.target.closest("button.primary, button.secondary, a.cta");
     if (!button || calm.matches) { return; }
@@ -78,33 +78,40 @@
   });
 
   // ------------------------------------------------ interactive background
-  // Behind the hero is a grid of dots, like squared timetable paper. Dots near the pointer
-  // grow and take the highlighter colour, then settle back when the pointer leaves.
-  // It is drawn on a canvas and only redraws while something is changing.
+  // A grid of dots, like squared timetable paper. Dots near the pointer grow and take the
+  // highlighter colour, with a soft glow, then settle back when the pointer leaves.
+  // The same engine draws two grids: one behind the whole page and one inside the green hero.
+  // Each is drawn on a canvas and only redraws while something is changing.
   const DOT_GAP = 28;
-  const DOT_REACH = 160;
+  const DOT_REACH = 170;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const tracksPointer = finePointer.matches && !calm.matches;
 
-  function startHeroGrid() {
-    const canvas = document.querySelector(".hero-canvas");
-    if (!canvas || !canvas.getContext) { return; }
-    const hero = canvas.parentElement;
+  // Inputs: the canvas, a function that gives its size, a function that gives its two colours
+  // ({dot, hot}) and how strong the resting dots are (0 to 1).
+  function createGrid(canvas, getSize, getColours, restAlpha) {
     const pen = canvas.getContext("2d");
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     let pointer = null;
     let glow = 0;
     let frame = 0;
-    let colours = {dot: "", hot: ""};
+    let colours = getColours();
 
-    function readColours() {
-      const style = getComputedStyle(hero);
-      colours = {dot: style.getPropertyValue("--green-ink-2").trim(),
-                 hot: style.getPropertyValue("--accent").trim()};
+    function drawGlow() {
+      const light = pen.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, DOT_REACH);
+      light.addColorStop(0, colours.hot);
+      // Fade to the same colour with no strength ("00"), not to transparent black,
+      // which would leave a grey ring.
+      light.addColorStop(1, colours.hot + "00");
+      pen.globalAlpha = 0.14 * glow;
+      pen.fillStyle = light;
+      pen.fillRect(pointer.x - DOT_REACH, pointer.y - DOT_REACH, DOT_REACH * 2, DOT_REACH * 2);
     }
 
     function draw() {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       pen.clearRect(0, 0, width, height);
+      if (pointer) { drawGlow(); }
       for (let y = DOT_GAP / 2; y < height; y += DOT_GAP) {
         for (let x = DOT_GAP / 2; x < width; x += DOT_GAP) {
           // "near" is 1 right under the pointer and 0 at the edge of its reach.
@@ -113,7 +120,7 @@
             const distance = Math.hypot(x - pointer.x, y - pointer.y);
             near = Math.max(0, 1 - distance / DOT_REACH) * glow;
           }
-          pen.globalAlpha = 0.2 + near * 0.7;
+          pen.globalAlpha = restAlpha + near * (0.9 - restAlpha);
           pen.fillStyle = near > 0.05 ? colours.hot : colours.dot;
           pen.beginPath();
           pen.arc(x, y, 1.2 + near * 2.6, 0, Math.PI * 2);
@@ -123,47 +130,133 @@
     }
 
     function resize() {
-      const box = hero.getBoundingClientRect();
-      if (box.width === 0) { return; }
+      const size = getSize();
+      if (!size.width) { return; }
       // Sharper on dense screens, but never more than twice the pixels.
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(box.width * ratio);
-      canvas.height = Math.round(box.height * ratio);
+      canvas.width = Math.round(size.width * ratio);
+      canvas.height = Math.round(size.height * ratio);
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-      readColours();
+      colours = getColours();
       draw();
     }
 
     // After the pointer leaves, the glow fades over a few frames and then drawing stops.
     function fade() {
-      glow = glow * 0.88;
+      glow = glow * 0.82;
       if (glow < 0.02) { glow = 0; pointer = null; frame = 0; draw(); return; }
       draw();
       frame = requestAnimationFrame(fade);
     }
 
-    function onMove(event) {
-      const box = hero.getBoundingClientRect();
-      pointer = {x: event.clientX - box.left, y: event.clientY - box.top};
+    function moveTo(x, y) {
+      pointer = {x: x, y: y};
       glow = 1;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => { frame = 0; draw(); });
     }
 
-    function onLeave() {
+    function leave() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(fade);
     }
 
-    new ResizeObserver(resize).observe(hero);
-    // The dots take new colours when the theme is switched.
-    new MutationObserver(resize).observe(body, {attributes: true, attributeFilter: ["class"]});
+    return {resize: resize, moveTo: moveTo, leave: leave};
+  }
+
+  function tokens(element, dotToken) {
+    const style = getComputedStyle(element);
+    return {dot: style.getPropertyValue(dotToken).trim(), hot: style.getPropertyValue("--accent").trim()};
+  }
+
+  // The dots take new colours when the theme is switched.
+  function redrawOnThemeChange(grid) {
+    new MutationObserver(grid.resize).observe(body, {attributes: true, attributeFilter: ["class"]});
+  }
+
+  // The grid inside the green hero of the home page.
+  function startHeroGrid() {
+    const canvas = document.querySelector(".hero-canvas");
+    if (!canvas || !canvas.getContext) { return; }
+    const hero = canvas.parentElement;
+    const grid = createGrid(canvas, () => hero.getBoundingClientRect(),
+                            () => tokens(hero, "--green-ink-2"), 0.2);
+    new ResizeObserver(grid.resize).observe(hero);
+    redrawOnThemeChange(grid);
     // No pointer tracking on touch screens or with reduced motion: the grid is just still.
-    if (finePointer.matches && !calm.matches) {
-      hero.addEventListener("pointermove", onMove, {passive: true});
-      hero.addEventListener("pointerleave", onLeave, {passive: true});
+    if (tracksPointer) {
+      hero.addEventListener("pointermove", (event) => {
+        const box = hero.getBoundingClientRect();
+        grid.moveTo(event.clientX - box.left, event.clientY - box.top);
+      }, {passive: true});
+      hero.addEventListener("pointerleave", grid.leave, {passive: true});
     }
-    resize();
+    grid.resize();
+  }
+
+  // The grid behind the whole page. Its canvas is fixed to the screen, behind everything,
+  // and is styled here because it sits outside the part of the page Gradio styles.
+  function startPageGrid() {
+    const canvas = document.createElement("canvas");
+    if (!canvas.getContext) { return; }
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.className = "page-canvas";
+    canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;";
+    body.prepend(canvas);
+    const grid = createGrid(canvas, () => ({width: window.innerWidth, height: window.innerHeight}),
+                            () => tokens(body, "--ink-2"), 0.16);
+    window.addEventListener("resize", grid.resize);
+    redrawOnThemeChange(grid);
+    if (tracksPointer) {
+      window.addEventListener("pointermove", (event) => { grid.moveTo(event.clientX, event.clientY); },
+                              {passive: true});
+      document.documentElement.addEventListener("pointerleave", grid.leave, {passive: true});
+    }
+    grid.resize();
+  }
+
+  // ------------------------------------------------------ the glass top bar
+  // A light inside the glass follows the pointer along the bar.
+  function lightTheBar(event) {
+    const bar = document.querySelector(".tab-wrapper");
+    if (!bar) { return; }
+    const box = bar.getBoundingClientRect();
+    document.documentElement.style.setProperty("--bar-x", Math.round(event.clientX - box.left) + "px");
+  }
+  if (tracksPointer) { window.addEventListener("pointermove", lightTheBar, {passive: true}); }
+
+  // The highlighter under the open tab is one piece that slides from tab to tab.
+  function startTabMarker() {
+    const strip = document.querySelector(".tab-container:not(.visually-hidden)");
+    if (!strip) { return false; }
+    const marker = document.createElement("span");
+    marker.className = "tab-indicator";
+    marker.setAttribute("aria-hidden", "true");
+
+    function place() {
+      // Gradio redraws the strip when the screen changes size, so put the marker back if needed.
+      if (marker.parentElement !== strip) { strip.prepend(marker); }
+      const open = strip.querySelector('button[role="tab"][aria-selected="true"]');
+      // When the open tab is inside the "more" menu there is nothing to sit under.
+      if (!open) { marker.style.opacity = "0"; return; }
+      marker.style.opacity = "1";
+      marker.style.width = open.offsetWidth + "px";
+      marker.style.transform = "translateX(" + open.offsetLeft + "px)";
+    }
+
+    new MutationObserver(place).observe(strip, {
+      attributes: true, childList: true, subtree: true, attributeFilter: ["aria-selected", "class"],
+    });
+    new ResizeObserver(place).observe(strip);
+    place();
+    return true;
+  }
+
+  if (!startTabMarker()) {
+    const markerWaiter = new MutationObserver(() => {
+      if (startTabMarker()) { markerWaiter.disconnect(); }
+    });
+    markerWaiter.observe(document.body, {childList: true, subtree: true});
   }
 
   // ------------------------------------------------- home page scroll motion
@@ -208,7 +301,7 @@
   // Hours in the summary (such as "11.67 h") count up from zero when a new plan appears,
   // to show that the plan was just calculated.
   const HOURS = /(\d+\.\d{2})( h)/;
-  const DURATION = 700;
+  const DURATION = 450;
 
   function animateNumber(span, target) {
     const start = performance.now();
@@ -261,6 +354,7 @@
     waiter.observe(document.body, {childList: true, subtree: true});
   }
 
+  startPageGrid();
   startTheme();
   // Gradio draws the header a moment later; set the toggle label once it exists.
   setTimeout(startTheme, 400);

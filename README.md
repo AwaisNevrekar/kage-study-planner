@@ -117,6 +117,19 @@ docs/                      requirements, test log, screenshots, report, slides, 
 PRODUCT.md, DESIGN.md      the design brief and the design system
 ```
 
+## Branches
+
+`main` is the complete app. Each feature branch points at the commit where that stage was
+finished, so every branch is a working app that includes the stages before it.
+
+| Branch | What it adds |
+|---|---|
+| `feature/core-planner` | The planner, tests, notebook, report and slides |
+| `feature/landing-page` | The Home tab, the page-not-found page, the design brief and system |
+| `feature/study-methods-calendar-activities` | Study methods and the timetable, calendar files, the reminder calendar, the activities page |
+| `feature/home-page-green-and-glass` | The green hero, the rounded glass top bar, scroll-linked motion |
+| `feature/liquid-glass-and-interaction` | The dotted interactive background, liquid glass, the sliding tab marker, hover feedback |
+
 ## Tests
 
 ```bash
