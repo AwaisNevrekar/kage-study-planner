@@ -305,14 +305,13 @@ def build_demo() -> gr.Blocks:
         parts = {"plan": gr.State(None)}
         gr.HTML(HEADER_HTML)
         # The planner is the first tab, so it is what the user sees when the page opens.
-        with gr.Tab("Planner"):
-            with gr.Row(equal_height=False, elem_id="layout"):
-                with gr.Column(scale=5, min_width=320, elem_id="inputs"):
-                    add_time_inputs(parts)
-                    add_exam_inputs(parts)
-                    add_status_and_subjects(parts)
-                with gr.Column(scale=7, min_width=320, elem_id="plan"):
-                    add_plan_outputs(parts)
+        with gr.Tab("Planner"), gr.Row(equal_height=False, elem_id="layout"):
+            with gr.Column(scale=5, min_width=320, elem_id="inputs"):
+                add_time_inputs(parts)
+                add_exam_inputs(parts)
+                add_status_and_subjects(parts)
+            with gr.Column(scale=7, min_width=320, elem_id="plan"):
+                add_plan_outputs(parts)
         with gr.Tab("How it works"):
             gr.Markdown(HOW_IT_WORKS, elem_classes=["guide"])
         connect_buttons(parts)
