@@ -53,6 +53,17 @@ def test_no_photo_file_means_no_photo_box():
         assert "<figure" not in landing.landing_html()
 
 
+def test_photo_is_shown_with_its_description_and_credit():
+    photos = theme.STATIC / "photos"
+    if (photos / "study.jpg").exists():
+        figure = landing.photo_html()
+        assert "study.jpg" in figure
+        # The description for screen readers must not be empty.
+        assert 'alt="A desk with' in figure
+        assert "study.jpg" in (photos / "CREDITS.md").read_text(encoding="utf-8")
+        assert "with-photo" in landing.landing_html()
+
+
 def test_icon_svg_is_inline_and_hidden_from_screen_readers():
     icon = theme.icon_svg("calendar-check")
     assert icon.startswith('<svg class="icon" aria-hidden="true"')
