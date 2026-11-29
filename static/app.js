@@ -84,8 +84,11 @@
   // Each is drawn on a canvas and only redraws while something is changing.
   const DOT_GAP = 28;
   const DOT_REACH = 170;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const tracksPointer = finePointer.matches && !calm.matches;
+  // The pointer is followed unless the user asked for reduced motion. Asking the browser
+  // whether it has a mouse is not reliable, so each movement is checked instead: a finger
+  // on a touch screen is ignored, a mouse or a pen is followed.
+  const tracksPointer = !calm.matches;
+  function isTouch(event) { return event.pointerType === "touch"; }
 
   // Inputs: the canvas, a function that gives its size, a function that gives its two colours
   // ({dot, hot}) and how strong the resting dots are (0 to 1).
@@ -183,9 +186,10 @@
                             () => tokens(hero, "--green-ink-2"), 0.2);
     new ResizeObserver(grid.resize).observe(hero);
     redrawOnThemeChange(grid);
-    // No pointer tracking on touch screens or with reduced motion: the grid is just still.
+    // With reduced motion the grid is just still.
     if (tracksPointer) {
       hero.addEventListener("pointermove", (event) => {
+        if (isTouch(event)) { return; }
         const box = hero.getBoundingClientRect();
         grid.moveTo(event.clientX - box.left, event.clientY - box.top);
       }, {passive: true});
@@ -208,8 +212,10 @@
     window.addEventListener("resize", grid.resize);
     redrawOnThemeChange(grid);
     if (tracksPointer) {
-      window.addEventListener("pointermove", (event) => { grid.moveTo(event.clientX, event.clientY); },
-                              {passive: true});
+      window.addEventListener("pointermove", (event) => {
+        if (isTouch(event)) { return; }
+        grid.moveTo(event.clientX, event.clientY);
+      }, {passive: true});
       document.documentElement.addEventListener("pointerleave", grid.leave, {passive: true});
     }
     grid.resize();
@@ -219,7 +225,7 @@
   // A light inside the glass follows the pointer along the bar.
   function lightTheBar(event) {
     const bar = document.querySelector(".tab-wrapper");
-    if (!bar) { return; }
+    if (!bar || isTouch(event)) { return; }
     const box = bar.getBoundingClientRect();
     document.documentElement.style.setProperty("--bar-x", Math.round(event.clientX - box.left) + "px");
   }
