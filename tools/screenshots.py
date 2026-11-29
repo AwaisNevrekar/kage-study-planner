@@ -56,14 +56,14 @@ def add_subject(page, name: str, exam: str, difficulty: str) -> None:
     """Type one subject, choose its difficulty and click Add subject."""
     page.get_by_label("Subject", exact=True).fill(name)
     page.get_by_label("Exam date").fill(exam)
-    page.get_by_role("radio", name=difficulty).check()
+    page.get_by_role("radio", name=difficulty, exact=True).check()
     page.get_by_role("button", name="Add subject").click()
-    expect(page.get_by_label("Status")).to_have_value(re.compile(f"^Added {name}"), timeout=10000)
+    expect(page.get_by_label("Status", exact=True)).to_have_value(re.compile(f"^Added {name}"), timeout=10000)
 
 
 def expect_status(page, text: str) -> None:
     """Wait until the Status box shows exactly this message."""
-    expect(page.get_by_label("Status")).to_have_value(text, timeout=10000)
+    expect(page.get_by_label("Status", exact=True)).to_have_value(text, timeout=10000)
 
 
 def run_worked_example(page) -> None:

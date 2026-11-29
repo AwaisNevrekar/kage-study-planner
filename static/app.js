@@ -64,6 +64,50 @@
     }
   });
 
+  // ------------------------------------------------------- click feedback
+  // A ring spreads out from a button when it is pressed (styled in static/app.css).
+  const RING_MS = 450;
+  document.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest("button.primary, button.secondary, a.cta");
+    if (!button || calm.matches) { return; }
+    button.classList.remove("clicked");
+    // Reading a size makes the browser notice the class was removed, so the ring can restart.
+    void button.offsetWidth;
+    button.classList.add("clicked");
+    setTimeout(() => { button.classList.remove("clicked"); }, RING_MS);
+  });
+
+  // ------------------------------------------------- home page scroll motion
+  // Each section of the home page plays its entrance when it scrolls into view.
+  // The class "reveal-on" switches the hidden starting states on; without this script
+  // (or with reduced motion) everything is simply visible.
+  function watchLanding() {
+    const sections = document.querySelectorAll(".landing section");
+    if (sections.length === 0) { return false; }
+    if (calm.matches || !("IntersectionObserver" in window)) { return true; }
+    // The class goes on the landing page itself: Gradio applies the stylesheet inside its
+    // own container, so a class on the body would not be seen by it.
+    document.querySelector(".landing").classList.add("reveal-on");
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          seen.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.15});
+    sections.forEach((section) => { seen.observe(section); });
+    return true;
+  }
+
+  // The home page is drawn a moment after the page loads, so wait for it once.
+  if (!watchLanding()) {
+    const landingWaiter = new MutationObserver(() => {
+      if (watchLanding()) { landingWaiter.disconnect(); }
+    });
+    landingWaiter.observe(document.body, {childList: true, subtree: true});
+  }
+
   // -------------------------------------------------------- number count-up
   // Hours in the summary (such as "11.67 h") count up from zero when a new plan appears,
   // to show that the plan was just calculated.

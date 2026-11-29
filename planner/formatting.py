@@ -86,6 +86,32 @@ def summary_markdown(schedule: pd.DataFrame, totals: pd.Series) -> str:
     return "\n\n".join(lines)
 
 
+def change_words(change: float) -> str:
+    """Say a change in hours in words: '3.67 h more', '3.67 h less' or 'the same'."""
+    if round(change, 2) > 0:
+        return f"{format_hours(change)} h more"
+    if round(change, 2) < 0:
+        return f"{format_hours(-change)} h less"
+    return "the same"
+
+
+def comparison_markdown(totals: pd.Series, equal_totals: pd.Series) -> str:
+    """Say what the rules changed, compared with dividing the hours equally.
+
+    Inputs: total hours per subject from the plan, and from an equal split.
+    Returns: Markdown with one line per subject.
+    """
+    if len(totals) == 1:
+        return "With one subject, every hour goes to it."
+    lines = ["Compared with dividing your hours equally:"]
+    for name in totals.index:
+        words = change_words(totals[name] - equal_totals[name])
+        equal = format_hours(equal_totals[name])
+        lines.append(f"- **{name}**: {words} ({equal} h with an equal split, "
+                     f"{format_hours(totals[name])} h here)")
+    return "\n".join(lines)
+
+
 def plan_started_message(hours_per_day: float, start_date: date) -> str:
     """Status text after Start plan succeeds."""
     return f"Plan started: {format_hours(hours_per_day)} h a day from {format_date(start_date)}."

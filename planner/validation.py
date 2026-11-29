@@ -5,13 +5,14 @@ message that is safe to show to the user word for word.
 """
 
 import math
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 MAX_HOURS = 16
 MAX_NAME_LENGTH = 40
 MAX_SUBJECTS = 12
 MAX_DAYS_AHEAD = 365
 DATE_FORMAT = "%Y-%m-%d"
+TIME_FORMAT = "%H:%M"
 
 
 class PlanInputError(ValueError):
@@ -149,3 +150,30 @@ def require_subjects(subjects: list) -> None:
     """
     if len(subjects) == 0:
         raise PlanInputError("Add at least one subject before building your plan.")
+
+
+# ----------------------------------------------------------------- study times
+
+
+def parse_clock_time(text: str, when_blank: str) -> time:
+    """Turn text such as '16:00' into a time of day.
+
+    Inputs: the text typed, and the time to use when the box is blank ('' means
+    a blank box is not allowed). Returns: a datetime.time.
+    """
+    cleaned = str(text or "").strip()
+    if cleaned == "":
+        cleaned = when_blank
+    try:
+        return datetime.strptime(cleaned, TIME_FORMAT).time()
+    except ValueError:
+        raise PlanInputError("Use the time format HH:MM, for example 16:00.")
+
+
+def check_method(method: str, known_methods: list) -> str:
+    """Check that the study method is one of the choices on the screen."""
+    if method not in known_methods:
+        raise PlanInputError("Choose a study method from the list.")
+    return method
+
+

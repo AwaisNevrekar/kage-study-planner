@@ -1,5 +1,11 @@
 # Kage Study Planner
 
+> **Branch `feature/study-methods`.** This branch adds study methods to the planner: a start
+> time, a choice of Pomodoro, Long focus or No breaks, a timetable by the clock for day one, a
+> calendar file for the phone, and a line comparing the plan with an equal split. The report,
+> slides, requirements sheet, screenshots and notebook here are from the stage before; they are
+> brought up to date on `main`.
+
 A free planner that splits your study time fairly before exams. Say how many hours a day you can
 study, add each subject with its exam date and how hard it feels (1 to 5), and get a day-by-day plan,
 total hours per subject and a chart.

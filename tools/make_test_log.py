@@ -10,7 +10,7 @@ Nothing in those files is typed by hand: the Actual column is whatever the code 
 import csv
 import inspect
 import sys
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -18,8 +18,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from planner import app, validation
-from planner.models import SmartStudyPlan
+from planner import app, formatting, sessions, validation
+from planner.models import SmartStudyPlan, equal_split_totals
 from planner.validation import PlanInputError
 
 OUT = ROOT / "docs" / "phase2"
@@ -199,6 +199,62 @@ def case_t12() -> tuple:
     return actual, near(total, expected)
 
 
+def worked_example() -> SmartStudyPlan:
+    """Return the worked example plan: 4 h a day, Maths and Physics."""
+    plan = SmartStudyPlan("4", START)
+    plan.add_subject("Maths", "2026-12-05", 4)
+    plan.add_subject("Physics", "2026-12-11", 2)
+    return plan
+
+
+def case_t13() -> tuple:
+    """T13: the Pomodoro timetable for day one of the worked example."""
+    outputs = app.build_plan(worked_example(), "16:00", "Pomodoro")
+    table = outputs[8]["value"]
+    first, last = list(table.iloc[0]), list(table.iloc[-1])
+    study_rows = int((table["What"] != sessions.BREAK).sum())
+    actual = (f"{outputs[8]['label']}: first row {first}, last row {last}; "
+              f"{study_rows} study sessions, {len(table) - study_rows} breaks")
+    passed = (first == ["16:00", "16:25", "Maths"] and last == ["20:40", "20:50", "Physics"]
+              and study_rows == 11)
+    return actual, passed
+
+
+def case_t14() -> tuple:
+    """T14: what the rules change, compared with an equal split."""
+    plan = worked_example()
+    totals = plan.totals(plan.build_schedule())
+    equal = equal_split_totals(plan)
+    actual = (f"Equal split: Maths {equal['Maths']:.2f}, Physics {equal['Physics']:.2f}. "
+              f"Plan: Maths {totals['Maths']:.2f}, Physics {totals['Physics']:.2f}. "
+              f"Shown as: {formatting.comparison_markdown(totals, equal).splitlines()[1]}")
+    passed = near(equal["Maths"], 8.0) and near(equal["Physics"], 32.0)
+    return actual, passed
+
+
+def case_t15() -> tuple:
+    """T15: a study day may end at 23:59 but not later."""
+    day, hours = date(2026, 12, 1), [("Maths", 4.0)]
+    early = attempt(sessions.day_sessions, day, hours, time(19, 59), "No breaks")
+    late = attempt(sessions.day_sessions, day, hours, time(20, 0), "No breaks")
+    ends = early[1][-1]["end"].strftime("%H:%M")
+    actual = f'19:59 → accepted (ends {ends}); 20:00 → {describe(*late)}'
+    return actual, early[0] and ends == "23:59" and not late[0]
+
+
+def case_t16() -> tuple:
+    """T16: invalid start time, plan unchanged, corrected retry succeeds."""
+    plan = worked_example()
+    first = app.build_plan(plan, "4pm", "Pomodoro")
+    second = app.build_plan(plan, "16:00", "Pomodoro")
+    actual = (f'1) Status: "{status(first)}" 2) Plan unchanged: {len(plan.subjects)} subjects, '
+              f'no chart ({first[4] is None}). 3) Retry with 16:00 → Status: "{status(second)}"')
+    passed = (status(first) == "Use the time format HH:MM, for example 16:00."
+              and first[4] is None and len(plan.subjects) == 2
+              and status(second).startswith("Your plan is ready"))
+    return actual, passed
+
+
 CASES = [
     ("T1", "Normal", "Start 2026-12-01, 4 h/day. Maths: difficulty 4, exam 2026-12-05. "
      "Physics: difficulty 2, exam 2026-12-11.",
@@ -225,6 +281,15 @@ CASES = [
      "Click Start plan first, then add your subjects.", case_t11),
     ("T12", "Invariant", "5.5 h/day from 2026-12-01; Maths (5, 9 Dec), Physics (1, 20 Dec), "
      "Chemistry (3, 15 Jan 2027)", "Sum of schedule = hours/day × study days", case_t12),
+    ("T13", "Normal", "Worked example, start time 16:00, method Pomodoro → Build my plan",
+     "Timetable for Tue 01 Dec 2026: first session 16:00 to 16:25 Maths, day ends 20:50; "
+     "study time is still 4 h (11 sessions)", case_t13),
+    ("T14", "Normal", "Worked example compared with an equal split",
+     "Equal split Maths 8.00, Physics 32.00; plan gives Maths 3.67 h more", case_t14),
+    ("T15", "Boundary", "4 h, No breaks: start 19:59, then start 20:00",
+     "Accepted (ends 23:59) / rejected (past midnight)", case_t15),
+    ("T16", "Invalid + retry", "Start time 4pm → Build my plan; then 16:00 → Build my plan",
+     "First: time format error, plan unchanged, no chart. Then: plan ready", case_t16),
 ]
 
 

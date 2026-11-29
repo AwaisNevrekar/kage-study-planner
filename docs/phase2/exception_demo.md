@@ -45,16 +45,16 @@ def start_plan(hours_text: str, start_text: str) -> tuple:
     """Start plan button: check the two boxes and create a new, empty plan.
 
     Inputs: hours per day and start date, as typed.
-    Returns 10 values: status, plan, subjects note, subjects table, then the 6 plan outputs.
+    Returns 13 values: status, plan, subjects note, subjects table, then the 9 plan outputs.
     On an error only the status changes, so an existing plan is kept.
     """
     try:
         plan = SmartStudyPlan(hours_text, start_text)
     except PlanInputError as error:
-        return (status_error(str(error)),) + unchanged(9)
+        return (status_error(str(error)),) + unchanged(12)
     except Exception:
         logger.exception("Unexpected error in start_plan")
-        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(9)
+        return (status_error(UNEXPECTED_MESSAGE),) + unchanged(12)
     message = formatting.plan_started_message(plan.hours_per_day, plan.start_date)
     return (status_ok(message), plan) + subjects_outputs(plan) + cleared_plan_outputs()
 ```
