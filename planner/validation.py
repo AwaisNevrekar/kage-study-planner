@@ -40,7 +40,7 @@ def parse_hours(text: str) -> float:
     if hours <= 0:
         raise PlanInputError("Hours per day must be more than 0.")
     if hours > MAX_HOURS:
-        raise PlanInputError("Please enter 16 hours or fewer — you still need time to sleep.")
+        raise PlanInputError("Please enter 16 hours or fewer. You still need time to sleep.")
     return hours
 
 

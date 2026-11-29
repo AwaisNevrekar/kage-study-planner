@@ -20,7 +20,7 @@ def worked_example() -> SmartStudyPlan:
 def test_format_hours_and_dates():
     assert formatting.format_hours(11.666666) == "11.67"
     assert formatting.format_hours(40) == "40.00"
-    assert formatting.format_schedule_hours(0.0) == "—"
+    assert formatting.format_schedule_hours(0.0) == "-"
     assert formatting.format_schedule_hours(2.6666) == "2.67"
     assert formatting.format_date(date(2026, 12, 5)) == "Sat 05 Dec 2026"
     assert formatting.format_short_date(date(2026, 12, 5)) == "Sat 05 Dec"
@@ -31,7 +31,7 @@ def test_status_messages():
     started = formatting.plan_started_message(plan.hours_per_day, plan.start_date)
     assert started == "Plan started: 4.00 h a day from Tue 01 Dec 2026."
     added = formatting.subject_added_message(plan.subjects[0])
-    assert added == "Added Maths — exam Sat 05 Dec, difficulty 4."
+    assert added == "Added Maths: exam Sat 05 Dec, difficulty 4."
 
 
 def test_subjects_table():
@@ -53,7 +53,7 @@ def test_schedule_table_shows_two_decimals_and_dashes():
     assert list(table.columns) == ["Date", "Maths", "Physics"]
     assert list(table.iloc[0]) == ["Tue 01 Dec 2026", "3.00", "1.00"]
     assert list(table.iloc[3]) == ["Fri 04 Dec 2026", "2.67", "1.33"]
-    assert list(table.iloc[4]) == ["Sat 05 Dec 2026", "—", "4.00"]
+    assert list(table.iloc[4]) == ["Sat 05 Dec 2026", "-", "4.00"]
 
 
 def test_summary_markdown():
@@ -61,9 +61,9 @@ def test_summary_markdown():
     schedule = plan.build_schedule()
     summary = formatting.summary_markdown(schedule, plan.totals(schedule))
     assert summary.split("\n\n") == [
-        "**Maths** — 11.67 h",
-        "**Physics** — 28.33 h",
-        "**Total** — 40.00 h",
+        "**Maths**: 11.67 h",
+        "**Physics**: 28.33 h",
+        "**Total**: 40.00 h",
         "Start with: Maths today (3.00 h).",
     ]
 

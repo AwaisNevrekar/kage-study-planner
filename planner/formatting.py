@@ -4,7 +4,7 @@ from datetime import date
 
 import pandas as pd
 
-EMPTY_HOURS = "—"
+EMPTY_HOURS = "-"
 FULL_DATE = "%a %d %b %Y"
 
 
@@ -75,10 +75,10 @@ def summary_markdown(schedule: pd.DataFrame, totals: pd.Series) -> str:
     """
     lines = []
     for name in totals.index:
-        lines.append(f"**{name}** — {format_hours(totals[name])} h")
+        lines.append(f"**{name}**: {format_hours(totals[name])} h")
     # Add up the unrounded schedule so the total is exact (hours per day x study days).
     all_hours = float(schedule.to_numpy().sum())
-    lines.append(f"**Total** — {format_hours(all_hours)} h")
+    lines.append(f"**Total**: {format_hours(all_hours)} h")
     first_day = schedule.iloc[0]
     first_subject = first_day.idxmax()
     first_hours = format_hours(first_day[first_subject])
@@ -94,7 +94,7 @@ def plan_started_message(hours_per_day: float, start_date: date) -> str:
 def subject_added_message(subject: dict) -> str:
     """Status text after Add subject succeeds."""
     exam = format_short_date(subject["exam_date"])
-    return f"Added {subject['name']} — exam {exam}, difficulty {subject['difficulty']}."
+    return f"Added {subject['name']}: exam {exam}, difficulty {subject['difficulty']}."
 
 
 def plan_ready_message(schedule: pd.DataFrame) -> str:

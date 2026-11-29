@@ -1,4 +1,4 @@
-# Kage Study Planner — pinned to the versions the tests were run with.
+# Kage Study Planner: pinned to the versions the tests were run with.
 
 # The app
 gradio==6.32.0

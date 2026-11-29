@@ -1,7 +1,7 @@
 # Kage Study Planner
 
 A free planner that splits your study time fairly before exams. Say how many hours a day you can
-study, add each subject with its exam date and how hard it feels (1–5), and get a day-by-day plan,
+study, add each subject with its exam date and how hard it feels (1 to 5), and get a day-by-day plan,
 total hours per subject and a chart.
 
 - Harder subjects get more time.
@@ -37,7 +37,7 @@ prints a public link to the app. The notebook contains every module, so it needs
 
 Demo link: [DEMO LINK]
 
-### 2. On your computer — the planner only
+### 2. On your computer
 
 ```bash
 python -m venv .venv
@@ -60,9 +60,9 @@ sample inputs below.
 | 1 | Hours `4`, start date `2026-12-01` | **Start plan** |
 | 2 | Subject `Maths`, exam date `2026-12-05`, difficulty `4` | **Add subject** |
 | 3 | Subject `Physics`, exam date `2026-12-11`, difficulty `2` | **Add subject** |
-| 4 | — | **Build my plan** |
+| 4 | (nothing) | **Build my plan** |
 
-Expected result: **Maths — 11.67 h**, **Physics — 28.33 h**, **Total — 40.00 h**, and
+Expected result: **Maths: 11.67 h**, **Physics: 28.33 h**, **Total: 40.00 h**, and
 "Start with: Maths today (3.00 h)." On 1 Dec the schedule shows Maths 3.00 and Physics 1.00; on 4 Dec
 it shows 2.67 and 1.33.
 

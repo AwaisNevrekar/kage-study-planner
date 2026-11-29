@@ -28,7 +28,7 @@ def test_hours_accepts_whole_and_decimal_numbers():
 def test_t3_hours_upper_boundary():
     assert validation.parse_hours("16") == 16.0
     message = error_message(validation.parse_hours, "16.01")
-    assert message == "Please enter 16 hours or fewer — you still need time to sleep."
+    assert message == "Please enter 16 hours or fewer. You still need time to sleep."
 
 
 def test_t4_hours_lower_boundary():

@@ -76,7 +76,7 @@ def test_t8_invalid_exam_date_then_retry():
     assert outputs[EXAM_BOX] == NO_CHANGE
 
     outputs = app.add_subject(plan, "Maths", "2026-12-05", 4)
-    assert status_text(outputs) == "Added Maths — exam Sat 05 Dec, difficulty 4."
+    assert status_text(outputs) == "Added Maths: exam Sat 05 Dec, difficulty 4."
     assert len(plan.subjects) == 1
     assert outputs[SUBJECT_BOX] == ""
     assert outputs[EXAM_BOX] == ""
@@ -121,9 +121,9 @@ def test_t1_build_plan_outputs_for_the_worked_example():
     outputs = app.build_plan(plan)
     assert status_text(outputs) == "Your plan is ready: 10 study days, 40.00 h in total."
     assert outputs[SUMMARY].split("\n\n") == [
-        "**Maths** — 11.67 h",
-        "**Physics** — 28.33 h",
-        "**Total** — 40.00 h",
+        "**Maths**: 11.67 h",
+        "**Physics**: 28.33 h",
+        "**Total**: 40.00 h",
         "Start with: Maths today (3.00 h).",
     ]
     assert isinstance(outputs[CHART], Figure)
@@ -155,7 +155,7 @@ def test_unexpected_error_is_caught_and_explained(monkeypatch):
     outputs = app.build_plan(plan)
     assert status_text(outputs) == (
         "Something went wrong while building your plan. "
-        "Your subjects are safe — please try again."
+        "Your subjects are safe. Please try again."
     )
     assert len(plan.subjects) == 1
     assert outputs[CHART] is None

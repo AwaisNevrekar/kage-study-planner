@@ -30,7 +30,7 @@ MODULE_NOTES = {
 
 INTRO = """# Kage Study Planner
 
-**DBT7286 Programming and Problem-Solving — CA5**
+**DBT7286 Programming and Problem-Solving, CA5**
 
 Kage Study Planner splits your study time between your exams. Harder subjects get more
 time, and a subject gets extra weight in the last 7 days before its exam.
@@ -43,7 +43,7 @@ then try the sample inputs below.
 | 1 | Hours `4`, start date `2026-12-01` | Start plan |
 | 2 | `Maths`, `2026-12-05`, difficulty 4 | Add subject |
 | 3 | `Physics`, `2026-12-11`, difficulty 2 | Add subject |
-| 4 | — | Build my plan |
+| 4 | (nothing) | Build my plan |
 
 Expected totals: Maths **11.67 h**, Physics **28.33 h**, total **40.00 h**.
 To see the error handling, type `three` as the hours and click Start plan, then correct it to `3`.

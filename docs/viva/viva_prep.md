@@ -1,4 +1,4 @@
-# Viva preparation — Kage Study Planner
+# Viva preparation: Kage Study Planner
 
 Short answers in simple words. File and function names are given so you can open the code and point.
 
@@ -6,12 +6,12 @@ Short answers in simple words. File and function names are given so you can open
 
 | Time | Do | Say |
 |---|---|---|
-| 0–10 s | Run `python run_app.py` (or open the Colab link). | "This is Kage Study Planner. It splits study time fairly between exams." |
-| 10–20 s | Type `4` and `2026-12-01`, click **Start plan**. | "I can study 4 hours a day from 1 December. Status says the plan started." |
-| 20–35 s | Add `Maths`, `2026-12-05`, difficulty 4. Add `Physics`, `2026-12-11`, difficulty 2. | "Two subjects. Maths is harder and its exam is first." |
-| 35–45 s | Click **Build my plan**. Point at the summary and chart. | "Maths 11.67 hours, Physics 28.33, total 40. That is 10 days times 4 hours. The teal bar is the next exam; the dashed lines are exam days." |
-| 45–55 s | Type `three` in the hours box, click **Start plan**. | "Invalid input. `float()` raises `ValueError`, we catch it and show this message. Nothing was saved." |
-| 55–60 s | Change it to `3`, click **Start plan**. | "After the correction the same button works: plan started, 3.00 hours a day." |
+| 0 to 10 s | Run `python run_app.py` (or open the Colab link). | "This is Kage Study Planner. It splits study time fairly between exams." |
+| 10 to 20 s | Type `4` and `2026-12-01`, click **Start plan**. | "I can study 4 hours a day from 1 December. Status says the plan started." |
+| 20 to 35 s | Add `Maths`, `2026-12-05`, difficulty 4. Add `Physics`, `2026-12-11`, difficulty 2. | "Two subjects. Maths is harder and its exam is first." |
+| 35 to 45 s | Click **Build my plan**. Point at the summary and chart. | "Maths 11.67 hours, Physics 28.33, total 40. That is 10 days times 4 hours. The teal bar is the next exam; the dashed lines are exam days." |
+| 45 to 55 s | Type `three` in the hours box, click **Start plan**. | "Invalid input. `float()` raises `ValueError`, we catch it and show this message. Nothing was saved." |
+| 55 to 60 s | Change it to `3`, click **Start plan**. | "After the correction the same button works: plan started, 3.00 hours a day." |
 
 ## 20 likely questions
 
@@ -25,14 +25,14 @@ plan exists, calls `plan.build_schedule()` and `plan.totals()`, makes the summar
 the table, saves the CSV, and returns seven values that fill the seven outputs.
 
 **3. Walk through `build_schedule()` line by line.**
-- `validation.require_subjects(self.subjects)` — stop if there are no subjects.
+- `validation.require_subjects(self.subjects)`: stop if there are no subjects.
 - Build `names`, the list of subject names (the columns).
-- `days = self.study_days()` — every date from the start date to the day before the last exam.
-- `for day in days:` — the explicit loop over study days.
-- `active = self.active_subjects(today)` — subjects whose exam is after today.
-- `weights = np.array([...self.weight(subject, today)...])` — one weight per active subject.
-- `hours = self.hours_per_day * weights / weights.sum()` — share the day's hours in proportion.
-- `row = dict.fromkeys(names, 0.0)` — every subject starts on 0; then active ones get their hours.
+- `days = self.study_days()`: every date from the start date to the day before the last exam.
+- `for day in days:`: the explicit loop over study days.
+- `active = self.active_subjects(today)`: subjects whose exam is after today.
+- `weights = np.array([...self.weight(subject, today)...])`: one weight per active subject.
+- `hours = self.hours_per_day * weights / weights.sum()`: share the day's hours in proportion.
+- `row = dict.fromkeys(names, 0.0)`: every subject starts on 0; then active ones get their hours.
 - After the loop, `pd.DataFrame(rows, index=days, columns=names)` makes the table.
 
 **4. Why did you use a subclass?**
@@ -61,7 +61,7 @@ a message that is safe to show the user. The callbacks catch it with `except Pla
 **9. What happens if something unexpected goes wrong?**
 Each callback also has `except Exception` last. It writes the error to the log with
 `logger.exception(...)` and shows: "Something went wrong while building your plan. Your subjects are
-safe — please try again."
+safe. Please try again."
 
 **10. Why does the total always equal hours × days?**
 On each day `hours = hours_per_day × weights ÷ weights.sum()`. The weights divided by their sum add
@@ -69,9 +69,9 @@ up to 1, so each day's hours add up to `hours_per_day`. Adding all days gives ho
 of study days. Test T12 checks this.
 
 **11. Check the worked example by hand.**
-1–3 Dec: weights 6 (Maths, 4 × 1.5) and 2 → 4 × 6 ÷ 8 = 3.00 and 4 × 2 ÷ 8 = 1.00.
+1 to 3 Dec: weights 6 (Maths, 4 × 1.5) and 2 → 4 × 6 ÷ 8 = 3.00 and 4 × 2 ÷ 8 = 1.00.
 4 Dec: Physics is 7 days from its exam, so weights 6 and 3 → 2.67 and 1.33.
-5–10 Dec: only Physics → 4.00 a day. Maths = 9 + 2.67 = 11.67. Physics = 3 + 1.33 + 24 = 28.33.
+5 to 10 Dec: only Physics → 4.00 a day. Maths = 9 + 2.67 = 11.67. Physics = 3 + 1.33 + 24 = 28.33.
 Total 40.00 = 10 days × 4 h.
 
 **12. What does `gr.State` store?**
@@ -99,14 +99,14 @@ disappears from the bars.
 Hours: not blank, a number, not nan/inf, more than 0, at most 16. Start date: blank means today,
 otherwise YYYY-MM-DD. Subject: not blank, at most 40 characters, not a duplicate (ignoring case and
 spaces), at most 12 subjects. Exam date: YYYY-MM-DD, after the start date, within 365 days.
-Difficulty: a whole number 1–5.
+Difficulty: a whole number 1 to 5.
 
 **18. Why is all validation in one file?**
 So each rule and message exists once. The classes and callbacks call functions in
 `validation.py`; they never repeat a check. It is easier to test and to change.
 
 **19. How did you test it?**
-63 pytest tests in `tests/`, covering cases T1–T12: normal cases, boundaries (16 vs 16.01 hours, exam
+63 pytest tests in `tests/`, covering cases T1 to T12: normal cases, boundaries (16 vs 16.01 hours, exam
 on the start date, day 365 vs 366, 8 vs 7 days before the exam), invalid inputs with a retry, and the
 total-hours check. `tools/make_test_log.py` runs the same cases and writes the test log, and
 `tools/screenshots.py` checks the totals in a real browser.

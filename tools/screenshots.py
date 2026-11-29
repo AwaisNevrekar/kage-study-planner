@@ -68,7 +68,7 @@ def run_worked_example(page) -> None:
     add_subject(page, "Physics", "2026-12-11", "2")
     page.get_by_role("button", name="Build my plan").click()
     summary = page.locator("#summary")
-    for text in ("Maths — 11.67 h", "Physics — 28.33 h", "Total — 40.00 h",
+    for text in ("Maths: 11.67 h", "Physics: 28.33 h", "Total: 40.00 h",
                  "Start with: Maths today (3.00 h)."):
         expect(summary).to_contain_text(text, timeout=15000)
     expect(page.locator("#chart img")).to_be_visible(timeout=15000)

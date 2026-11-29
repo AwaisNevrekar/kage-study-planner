@@ -18,7 +18,7 @@ from planner.validation import PlanInputError
 logger = logging.getLogger("kage")
 
 UNEXPECTED_MESSAGE = (
-    "Something went wrong while building your plan. Your subjects are safe — please try again."
+    "Something went wrong while building your plan. Your subjects are safe. Please try again."
 )
 
 APP_TITLE = "Kage Study Planner"
@@ -50,7 +50,7 @@ Every day adds up to the hours you entered, so nothing is lost or added.
 You should see Maths 11.67 h, Physics 28.33 h and a total of 40.00 h.
 """
 NO_SUBJECTS_NOTE = (
-    "No subjects yet. Add your first exam — for example *Physics, 2026-12-11, difficulty 3*."
+    "No subjects yet. Add your first exam, for example *Physics, 2026-12-11, difficulty 3*."
 )
 PLAN_NOTE_HTML = """
 <div class="plan-note-inner">
@@ -209,7 +209,7 @@ def add_time_inputs(parts: dict) -> None:
         parts["hours"] = gr.Textbox(label="Hours you can study each day", placeholder="e.g. 3",
                                     min_width=200)
         parts["start"] = gr.Textbox(label="Start date", min_width=200,
-                                    placeholder="YYYY-MM-DD — leave blank for today")
+                                    placeholder="YYYY-MM-DD (blank = today)")
     parts["start_button"] = gr.Button("Start plan", variant="secondary",
                                       icon=theme.icon_path("play"))
 

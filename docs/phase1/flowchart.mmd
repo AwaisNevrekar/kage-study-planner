@@ -1,7 +1,7 @@
 %%{init: {"theme": "neutral", "themeVariables": {"fontFamily": "Arial", "fontSize": "18px"}, "flowchart": {"nodeSpacing": 26, "rankSpacing": 30, "curve": "linear"}}}%%
 flowchart TB
 
-  subgraph S1["1 · Start plan button — every 'yes' on a check stops with an error message"]
+  subgraph S1["1 · Start plan button: every 'yes' on a check stops with an error message"]
     direction LR
     A0(["Click<br/>Start plan"]) --> A1{"Hours<br/>blank?"}
     A1 -- no --> A2{"float(text)<br/>ValueError?"}
@@ -22,7 +22,7 @@ flowchart TB
     A8 -- yes --> AE
   end
 
-  subgraph S2["2 · Add subject button — every 'yes' on a check stops with an error message"]
+  subgraph S2["2 · Add subject button: every 'yes' on a check stops with an error message"]
     direction LR
     B0(["Click<br/>Add subject"]) --> B1{"No plan<br/>yet?"}
     B1 -- no --> B2{"Already 12<br/>subjects?"}
@@ -32,7 +32,7 @@ flowchart TB
     B5 -- no --> B6{"Not<br/>YYYY-MM-DD?"}
     B6 -- no --> B7{"Exam on or<br/>before start?"}
     B7 -- no --> B8{"Over 365<br/>days away?"}
-    B8 -- no --> B9{"Difficulty<br/>not 1–5?"}
+    B8 -- no --> B9{"Difficulty<br/>not 1 to 5?"}
     B9 -- no --> B10["Append subject<br/>to plan.subjects"]
     B10 --> B11[/"Status: Added,<br/>table updated"/]
     B1 -- yes --> BE[/"PlanInputError: message in<br/>Status, subjects unchanged"/]
@@ -46,7 +46,7 @@ flowchart TB
     B9 -- yes --> BE
   end
 
-  subgraph S3["3 · Build my plan button — build_schedule() loops over the study days"]
+  subgraph S3["3 · Build my plan button: build_schedule() loops over the study days"]
     direction LR
     C0(["Click<br/>Build my plan"]) --> C1{"No plan<br/>yet?"}
     C1 -- no --> C2{"No<br/>subjects?"}

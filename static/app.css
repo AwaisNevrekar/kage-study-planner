@@ -1,4 +1,4 @@
-/* Kage Study Planner — the Hisaab design language: light, airy, calm, one teal accent.
+/* Kage Study Planner: the Hisaab design language: light, airy, calm, one teal accent.
    Every colour, size and space used below comes from the tokens in :root. */
 
 :root {
@@ -12,7 +12,7 @@
   --accent-ink: #ffffff;
   --danger-bg: #fbeae6;
 
-  /* type — Onest only, fluid sizes */
+  /* type: Onest only, fluid sizes */
   --font: "Onest", ui-sans-serif, sans-serif;
   --fs-sm: 14px;
   --fs-body: clamp(16px, 0.3vw + 15px, 17px);
@@ -161,7 +161,7 @@ button.primary img { filter: invert(1); }
 
 .status-ok textarea { background-image: var(--icon-ok); }
 
-/* An error is shown by the background, the alert icon and the words — never by colour alone. */
+/* An error is shown by the background, the alert icon and the words, never by colour alone. */
 .status-error textarea {
   background-color: var(--danger-bg);
   background-image: var(--icon-alert);

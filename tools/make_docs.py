@@ -56,7 +56,7 @@ CONTROLS_ROWS = [
     ["B3", "Build my plan", "Button", "Calculates the schedule, totals, chart and CSV"],
     ["O1", "Status", "Output: read-only text box", "Plan started: 4.00 h a day from Tue 01 Dec 2026."],
     ["O2", "Subjects", "Output: table", "Maths | Sat 05 Dec 2026 | 4 | 4"],
-    ["O3", "Plan summary", "Output: formatted text", "Maths — 11.67 h"],
+    ["O3", "Plan summary", "Output: formatted text", "Maths: 11.67 h"],
     ["O4", "Plan chart", "Output: Matplotlib plot", "Stacked bar for each day"],
     ["O5", "Daily schedule", "Output: table", "Tue 01 Dec 2026 | 3.00 | 1.00"],
     ["O6", "Download", "Output: file", "study_plan.csv"],
@@ -71,7 +71,7 @@ TASKS_ROWS = [
     ["2. Add each exam",
      "Subject (Maths), exam date (2026-12-05) and a difficulty from 1 to 5 (4). Repeat for every subject.",
      "Add subject",
-     "Status: Added Maths — exam Sat 05 Dec, difficulty 4. The Subjects table gains one row."],
+     "Status: Added Maths: exam Sat 05 Dec, difficulty 4. The Subjects table gains one row."],
     ["3. Get the plan",
      "Nothing more to type.",
      "Build my plan",
@@ -87,7 +87,7 @@ BASE_CLASS_ROWS = [
      "Validate both inputs via validation.py; empty subject list"],
     ["add_subject(name, exam_text, difficulty)", "→ dict",
      "Validate name (nonblank, ≤ 40 chars, not a duplicate ignoring case and spaces), exam date "
-     "(YYYY-MM-DD, after start date, ≤ 365 days after start), difficulty (int 1–5). "
+     "(YYYY-MM-DD, after start date, ≤ 365 days after start), difficulty (int 1 to 5). "
      "Append only after all checks pass. Max 12 subjects."],
     ["weight(subject, day)", "→ float", "Base rule: return difficulty."],
     ["build_schedule()", "→ pandas.DataFrame",
@@ -98,7 +98,7 @@ BASE_CLASS_ROWS = [
 SUBCLASS_HEADER = ["Member", "Responsibility"]
 SUBCLASS_ROWS = [
     ["URGENT_DAYS = 7, BOOST = 1.5", "Class constants"],
-    ["weight(subject, day) — override",
+    ["weight(subject, day), override",
      "days_until_exam = (exam_date − day).days. If days_until_exam <= 7, return difficulty × 1.5; "
      "otherwise return difficulty."],
 ]
@@ -112,7 +112,7 @@ BUTTON_ROWS = [
      "Success: status, empty subjects table (empty state), plan outputs cleared. "
      "Error: status message; existing plan kept."],
     ["Add subject",
-     "Subject (text), Exam date (text), Difficulty (radio 1–5), plan from gr.State",
+     "Subject (text), Exam date (text), Difficulty (radio 1 to 5), plan from gr.State",
      "add_subject(plan, name, exam_text, difficulty) → requires a plan → plan.add_subject(...)",
      "Success: status, subjects table updated, subject and exam boxes cleared, old plan outputs "
      "cleared. Error: status message; subjects unchanged; inputs kept so the user can fix them."],
@@ -131,8 +131,8 @@ VALIDATION_ROWS = [
      'Hours per day must be a number, like 3 or 2.5. You typed "{text}".'],
     ["", "nan / inf", "Enter a normal number of hours, like 3 or 2.5."],
     ["", "≤ 0", "Hours per day must be more than 0."],
-    ["", "> 16", "Please enter 16 hours or fewer — you still need time to sleep."],
-    ["Start date (text)", "Blank → today", "— (no error; today's date is used)"],
+    ["", "> 16", "Please enter 16 hours or fewer. You still need time to sleep."],
+    ["Start date (text)", "Blank → today", "No error. Today's date is used."],
     ["", "Bad format", "Use the date format YYYY-MM-DD, for example 2026-12-01."],
     ["Subject name", "Blank after trim", "Type a subject name, for example Physics."],
     ["", "> 40 chars", "Keep the subject name under 40 characters."],
@@ -141,25 +141,25 @@ VALIDATION_ROWS = [
     ["Exam date", "Bad format", "Use the date format YYYY-MM-DD, for example 2026-12-11."],
     ["", "On or before start", "The exam date must be after your start date ({start})."],
     ["", "> 365 days after start", "Pick an exam date within one year of your start date."],
-    ["Difficulty", "Radio 1–5 (cannot be invalid in the UI; still validated in the class)",
+    ["Difficulty", "Radio 1 to 5 (cannot be invalid in the UI; still validated in the class)",
      "Difficulty must be a whole number from 1 to 5."],
-    ["Add subject before Start plan", "—", "Click Start plan first, then add your subjects."],
-    ["Build plan with no subjects", "—", "Add at least one subject before building your plan."],
+    ["Add subject before Start plan", "Any input", "Click Start plan first, then add your subjects."],
+    ["Build plan with no subjects", "Any input", "Add at least one subject before building your plan."],
 ]
 
 OUTPUTS_HEADER = ["Output", "Gradio component", "What the user sees"]
 OUTPUTS_ROWS = [
     ["Status", "Read-only Textbox directly under the inputs",
-     "Success such as “Plan started: 4.00 h a day from Tue 01 Dec 2026.” or “Added Maths — exam "
+     "Success such as “Plan started: 4.00 h a day from Tue 01 Dec 2026.” or “Added Maths: exam "
      "Sat 05 Dec, difficulty 4.”, or the exact error message from the validation table."],
     ["Subjects", "Dataframe (read-only)",
      "Columns Subject, Exam date, Difficulty, Days left. Dates as Sat 05 Dec 2026. "
      "An empty state is shown when there are no subjects."],
     ["Plan summary", "Markdown",
-     "Total hours per subject on separate lines, as Maths — 11.67 h, then Total — 40.00 h, "
+     "Total hours per subject on separate lines, as Maths: 11.67 h, then Total: 40.00 h, "
      "then one line: Start with: Maths today (3.00 h)."],
     ["Daily schedule", "Dataframe (read-only)",
-     "Columns Date + one per subject. Hours to 2 decimal places. Zero shown as —."],
+     "Columns Date + one per subject. Hours to 2 decimal places. Zero shown as a hyphen (-)."],
     ["Plan chart", "Plot (Matplotlib)",
      "Stacked bar per day. X axis Date, Y axis Study hours, legend by subject, dashed vertical "
      "marker on each exam date, title Your study plan."],
@@ -168,9 +168,9 @@ OUTPUTS_ROWS = [
 
 EXAMPLE_HEADER = ["Days", "Maths weight", "Physics weight", "Maths h", "Physics h"]
 EXAMPLE_ROWS = [
-    ["1, 2, 3 Dec", "6 (4 × 1.5, ≤ 7 days left)", "2 (8–10 days left)", "3.00", "1.00"],
+    ["1, 2, 3 Dec", "6 (4 × 1.5, ≤ 7 days left)", "2 (8 to 10 days left)", "3.00", "1.00"],
     ["4 Dec", "6", "3 (2 × 1.5, exactly 7 days left)", "2.67", "1.33"],
-    ["5–10 Dec", "— (exam passed)", "3 or 2 (alone)", "0.00", "4.00"],
+    ["5 to 10 Dec", "Exam passed", "3 or 2 (alone)", "0.00", "4.00"],
 ]
 
 T7_HEADER = ["Step", "What the user does", "Expected result"]
@@ -307,16 +307,12 @@ def add_cover(doc, subtitle: str, extra_lines: list) -> None:
     title = doc.add_paragraph()
     run = title.add_run(PROJECT_TITLE)
     run.font.size = Pt(36)
-    mark = doc.add_paragraph()
-    rule = mark.add_run("———")
-    rule.font.color.rgb = ACCENT
-    rule.font.size = Pt(18)
     line = doc.add_paragraph()
     sub = line.add_run(subtitle)
     sub.font.size = Pt(16)
     sub.font.color.rgb = INK_2
     doc.add_paragraph()
-    details = [COURSE, UNIVERSITY, "", "Student: [STUDENT NAME]", "PNR: [PNR]",
+    details = [COURSE, UNIVERSITY, "", "Student: Awais Nevrekar", "PNR: 26070821008",
                "Instructor: " + INSTRUCTOR] + extra_lines
     for text in details:
         doc.add_paragraph(text).paragraph_format.space_after = Pt(2)
@@ -330,16 +326,15 @@ def add_users_section(doc) -> None:
     """Section 1: who uses the planner and what problem it solves."""
     doc.add_heading("1. Users and problem", level=1)
     doc.add_paragraph(
-        "Kage Study Planner helps anyone with exams coming up decide how to split their study "
-        "time. The user says how many hours a day they can study, adds each subject with its "
-        "exam date and how hard it feels (1–5), and gets a day-by-day plan, total hours per "
-        "subject, and a chart of the plan.")
+        "Students with several exams close together have to decide how to divide their study "
+        "time. Kage Study Planner does that calculation. The user enters how many hours a day "
+        "they can study, then adds each subject with its exam date and a difficulty from 1 to 5. "
+        "The app gives a day-by-day plan, the total hours per subject and a chart.")
     doc.add_paragraph(
-        "Harder subjects get more time, and a subject gets extra weight in the last 7 days "
-        "before its exam. Each subject is studied only until the day before its exam. "
-        "“Kage” (影) means shade: a calm, quiet place to plan. The app is free, needs no "
-        "account and works on a phone, so it suits school students, university students and "
-        "adults taking certification exams.")
+        "A harder subject gets more of each day. In the last 7 days before an exam, that "
+        "subject counts 1.5 times. A subject is studied until the day before its exam. The app "
+        "needs no account and works on a phone, so school students, university students and "
+        "people preparing for certification exams can use it. Kage is Japanese for shade.")
     add_table(doc, USERS_HEADER, USERS_ROWS, [2.1, 2.2, 2.2])
 
 
@@ -347,9 +342,9 @@ def add_front_end_section(doc) -> None:
     """Section 2: user tasks, the wireframe and the list of controls."""
     doc.add_heading("2. Front end and features", level=1)
     doc.add_paragraph(
-        "The screen has two areas. The inputs are on the left and the plan is on the right. "
-        "On a phone the two areas stack, with the inputs first. A tab strip at the top has two tabs: "
-        "Planner (opens first, holds every control) and How it works (text only, no controls).")
+        "The screen has two tabs. Planner opens first and holds every control. How it works "
+        "has text only. In the Planner tab the inputs are on the left and the plan is on the "
+        "right. On a phone the inputs come first and the plan is below them.")
     doc.add_heading("2.1 User tasks", level=2)
     add_table(doc, TASKS_HEADER, TASKS_ROWS, [1.4, 2.1, 0.9, 2.1])
     doc.add_heading("2.2 Interface sketch", level=2)
@@ -380,12 +375,12 @@ def add_back_end_section(doc) -> None:
     doc.add_heading("3.2 Class SmartStudyPlan(StudyPlan) (subclass)", level=2)
     add_table(doc, SUBCLASS_HEADER, SUBCLASS_ROWS, [2.3, 4.2])
     doc.add_paragraph(
-        "The app always creates a SmartStudyPlan. Because build_schedule() calls "
-        "self.weight(...), the subclass rule (the 7-day boost) is used without changing the "
-        "loop in the base class.")
+        "The app always creates a SmartStudyPlan. build_schedule() calls self.weight(...), so "
+        "the subclass rule (the 7-day boost) is used and the loop in the base class does not "
+        "change.")
     doc.add_paragraph(
-        "PlanInputError(ValueError), in planner/validation.py, is raised for every "
-        "validation failure. Each callback catches it and shows its message in Status.")
+        "Every validation failure raises PlanInputError(ValueError), which is defined in "
+        "planner/validation.py. Each callback catches it and shows the message in Status.")
     doc.add_page_break()
     doc.add_heading("3.3 Button map", level=2)
     add_table(doc, BUTTON_HEADER, BUTTON_ROWS, [1.0, 1.5, 2.0, 2.0], size=9)
@@ -416,8 +411,7 @@ def add_schedule_steps(doc) -> None:
     for step in steps:
         doc.add_paragraph(step, style="List Number")
     doc.add_paragraph(
-        "Check that always holds: the sum of all hours equals hours per day × number of "
-        "study days.")
+        "Check: the hours in the whole table add up to hours per day × number of study days.")
 
 
 def add_validation_section(doc) -> None:
@@ -425,8 +419,9 @@ def add_validation_section(doc) -> None:
     doc.add_heading("4. Validation and output formats", level=1)
     doc.add_heading("4.1 Validation rules and messages", level=2)
     doc.add_paragraph(
-        "All checks live in planner/validation.py. When a check fails, nothing is saved and "
-        "the user sees the exact message below, so they can correct the value and try again.")
+        "All checks are in planner/validation.py. If a check fails, nothing is saved and the "
+        "Status box shows the message below. The user corrects the value and clicks the button "
+        "again.")
     add_table(doc, VALIDATION_HEADER, VALIDATION_ROWS, [1.5, 1.7, 3.3])
     doc.add_page_break()
     doc.add_heading("4.2 Outputs and formats", level=2)
@@ -440,8 +435,8 @@ def add_valid_example(doc) -> None:
     doc.add_heading("4.3 Valid example (test T1)", level=2)
     doc.add_paragraph("Start date 2026-12-01, 4 hours per day, then two subjects:")
     add_bullets(doc, [
-        "Maths: difficulty 4, exam 2026-12-05 (study days 1–4 Dec)",
-        "Physics: difficulty 2, exam 2026-12-11 (study days 1–10 Dec)",
+        "Maths: difficulty 4, exam 2026-12-05 (study days 1 to 4 Dec)",
+        "Physics: difficulty 2, exam 2026-12-11 (study days 1 to 10 Dec)",
     ])
     add_table(doc, EXAMPLE_HEADER, EXAMPLE_ROWS, [1.0, 1.9, 2.0, 0.8, 0.8])
     doc.add_paragraph(
@@ -464,7 +459,7 @@ def add_invalid_example(doc) -> None:
 def build_requirements() -> Path:
     """Build docs/phase1/requirements.docx and return its path."""
     doc = new_document()
-    add_cover(doc, "Phase 1 — Problem and requirements", [])
+    add_cover(doc, "Phase 1: Problem and requirements", [])
     add_users_section(doc)
     add_front_end_section(doc)
     add_back_end_section(doc)
@@ -525,8 +520,8 @@ def report_requirements(doc) -> None:
     doc.add_heading("1.1 Users and problem", level=2)
     doc.add_paragraph(
         "People with several exams coming up often give the same time to every subject, or "
-        "leave the hardest one until last. Kage Study Planner asks for three facts — hours "
-        "available each day, each exam date, and how hard each subject feels (1–5) — and "
+        "leave the hardest one until last. Kage Study Planner asks for three facts (hours "
+        "available each day, each exam date, and how hard each subject feels from 1 to 5) and "
         "returns a day-by-day plan, total hours per subject and a chart. Harder subjects get "
         "more time, a subject gets extra weight in the last 7 days before its exam, and each "
         "subject is studied only until the day before its exam.")
@@ -595,7 +590,7 @@ def report_trace(doc, example: dict) -> None:
         "Start 2026-12-01, 4 hours per day. Maths: difficulty 4, exam 2026-12-05. "
         "Physics: difficulty 2, exam 2026-12-11. The loop in build_schedule():")
     add_code(doc, inspect.getsource(StudyPlan.build_schedule))
-    doc.add_paragraph("NumPy — weights become hours. Values printed by the code:")
+    doc.add_paragraph("NumPy: weights become hours. Values printed by the code:")
     rows = []
     for day in (date(2026, 12, 1), date(2026, 12, 4), date(2026, 12, 5)):
         active = plan.active_subjects(day)
@@ -607,7 +602,7 @@ def report_trace(doc, example: dict) -> None:
     add_table(doc, ["Day", "Active subjects", "weights", "weights.sum()",
                     "4 × weights ÷ sum"], rows, [1.0, 1.4, 1.2, 1.1, 1.8])
     doc.add_paragraph(
-        "Pandas — the rows are collected into a DataFrame (one row per day, one column per "
+        "Pandas: the rows are collected into a DataFrame (one row per day, one column per "
         "subject). totals() is schedule.sum().round(2), the sum of each column:")
     table_rows = [[day.strftime("%a %d %b %Y")] + [f"{value:.2f}" for value in schedule.loc[day]]
                   for day in schedule.index]
@@ -616,7 +611,7 @@ def report_trace(doc, example: dict) -> None:
     figure = charts.plot_plan(schedule, plan.subjects)
     figure.savefig(REPORT / "chart_example.png", dpi=200)
     doc.add_paragraph(
-        "Matplotlib — plot_plan() draws one stacked bar per day from the same DataFrame and a "
+        "Matplotlib: plot_plan() draws one stacked bar per day from the same DataFrame and a "
         "dashed line just before each exam day:")
     add_picture(doc, REPORT / "chart_example.png", 5.6,
                 "Figure 2. Chart produced by charts.plot_plan() for the worked example.")
@@ -687,11 +682,11 @@ def report_interface(doc, example: dict) -> None:
     maths, physics = list(schedule["Maths"]), list(schedule["Physics"])
     total = float(schedule.to_numpy().sum())
     add_bullets(doc, [
-        f"1–3 Dec: weights 6 and 2, so Maths = 4 × 6 ÷ 8 = {maths[0]:.2f} h and "
+        f"1 to 3 Dec: weights 6 and 2, so Maths = 4 × 6 ÷ 8 = {maths[0]:.2f} h and "
         f"Physics = 4 × 2 ÷ 8 = {physics[0]:.2f} h each day.",
         f"4 Dec: Physics is now 7 days from its exam, so weights are 6 and 3: "
         f"Maths = 4 × 6 ÷ 9 = {maths[3]:.2f} h, Physics = 4 × 3 ÷ 9 = {physics[3]:.2f} h.",
-        f"5–10 Dec: Maths has finished; Physics gets all {physics[4]:.2f} h on each of 6 days.",
+        f"5 to 10 Dec: Maths has finished; Physics gets all {physics[4]:.2f} h on each of 6 days.",
         f"Maths: 3 × {maths[0]:.2f} + {maths[3]:.2f} = {totals['Maths']:.2f} h.",
         f"Physics: 3 × {physics[0]:.2f} + {physics[3]:.2f} + 6 × {physics[4]:.2f} = "
         f"{totals['Physics']:.2f} h.",
@@ -731,8 +726,7 @@ def report_findings(doc, plans: dict) -> None:
         "a calendar (.ics) file so it appears in their phone’s calendar.")
     doc.add_heading("5.4 Contributions", level=2)
     add_table(doc, ["Member", "Work done"],
-              [["[MEMBER — WORK DONE]", ""], ["[MEMBER — WORK DONE]", ""],
-               ["[MEMBER — WORK DONE]", ""]], [2.5, 4.0])
+              [["Awais Nevrekar", "[DESCRIBE YOUR WORK]"]], [2.5, 4.0])
 
 
 def report_ai_tools(doc) -> None:
@@ -864,7 +858,7 @@ def slides_story(deck, plans: dict) -> None:
     """Slides 1 to 5: title, problem, users, the screen and the button map."""
     slide = new_slide(deck, "Kage Study Planner", 1)
     slide_text(slide, 0.7, 1.7, 11.5, 1.0, ["Plan your exams, calmly."], size=28, colour=SLIDE_INK_2)
-    slide_text(slide, 0.7, 4.6, 11.5, 2.0, [COURSE, UNIVERSITY, "[STUDENT NAME] · [PNR]",
+    slide_text(slide, 0.7, 4.6, 11.5, 2.0, [COURSE, UNIVERSITY, "Awais Nevrekar · 26070821008",
                                            "Instructor: " + INSTRUCTOR], size=16)
     slide = new_slide(deck, "The problem", 2)
     slide_text(slide, 0.7, 1.8, 11.6, 4.5, [
